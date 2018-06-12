@@ -4,7 +4,7 @@
       <img src="../assets/vue-onsenui.png">
     </div>
 
-    <v-ons-list-title>Access</v-ons-list-title>
+    <!-- <v-ons-list-title>Access</v-ons-list-title>
     <v-ons-list>
       <v-ons-list-item v-for="(item, index) in access" :key="item.title"
         :modifier="md && 'nodivider'"
@@ -20,13 +20,30 @@
           <v-ons-icon icon="fa-link"></v-ons-icon>
         </div>
       </v-ons-list-item>
-    </v-ons-list>
+    </v-ons-list> -->
+    <v-ons-list-title>Auth</v-ons-list-title>
+    <v-ons-list>
+      <v-ons-list-item v-for="(item, index) in auth" :key="item.title"
+        :modifier="md && 'nodivider'"
+        @click.prevent="login"
+      >
+        <div class="left">
+          <v-ons-icon fixed-width class="list-item__icon" :icon="item.icon"></v-ons-icon>
+        </div>
+        <div class="center">
+          {{ item.title }}
+        </div>
+        <div class="right">
+          <v-ons-icon icon="fa-link"></v-ons-icon>
+        </div>
+      </v-ons-list-item>
+    </v-ons-list>auth
 
     <v-ons-list-title>Links</v-ons-list-title>
     <v-ons-list>
       <v-ons-list-item v-for="item in links" :key="item.title"
         :modifier="md && 'nodivider'"
-        @click="loadLink(item.url)"
+        @click.prevent="loadLink(item.url)"
       >
         <div class="left">
           <v-ons-icon fixed-width class="list-item__icon" :icon="item.icon"></v-ons-icon>
@@ -43,14 +60,34 @@
 </template>
 
 <script>
+import { mapActions } from "vuex";
 export default {
   methods: {
+    ...mapActions({
+      AUTH_REQUEST: "auth/AUTH_REQUEST"
+    }),
     loadView(index) {
       this.$store.commit('tabbar/set', index + 1);
       this.$store.commit('splitter/toggle');
     },
     loadLink(url) {
       window.open(url, '_blank');
+    },
+    login: function () {
+      this.AUTH_REQUEST().then(() => {
+        console.log('login AUTH_REQUEST menu');
+            VK.Auth.login(function(response) {
+      if (response.session) {
+      console.log('/* Пользователь успешно авторизовался */');     /* Пользователь успешно авторизовался */
+        if (response.settings) {
+          /* Выбранные настройки доступа пользователя, если они были запрошены */
+        }
+      } else {
+        /* Пользователь нажал кнопку Отмена в окне авторизации */
+        console.log('/* Пользователь нажал кнопку Отмена в окне авторизации */');
+      }
+    });
+      })
     }
   },
   data() {
@@ -62,7 +99,7 @@ export default {
           url: 'https://onsen.io/v2/docs/guide/vue/'
         },
         {
-          title: 'Github',
+          title: 'Vk',
           icon: 'ion-social-github',
           url: 'https://github.com/OnsenUI/OnsenUI'
         },
@@ -93,6 +130,20 @@ export default {
         },
         {
           title: 'Animations',
+          icon: 'ion-film-marker, material: md-movie-alt'
+        }
+      ],
+      auth: [
+        {
+          title: 'Vk',
+          icon: 'ion-social-vimeo, material:md-home'
+        },
+        {
+          title: 'Fb',
+          icon: 'ion-edit, material:md-edit'
+        },
+        {
+          title: 'Other',
           icon: 'ion-film-marker, material: md-movie-alt'
         }
       ]

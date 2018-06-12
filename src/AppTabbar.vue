@@ -1,32 +1,71 @@
 <template>
   <v-ons-page :style="swipePosition">
+    <!-- тулбар с названием таба вверху -->
     <custom-toolbar :style="swipeTheme" modifier="white-content">
-      {{ title }}
+      <v-ons-toolbar-button slot="left" id="search-options" @click="searchOptionsVisible = true" modifier="white-content">
+         Новости <v-ons-icon v-if="md" icon="md-caret-down"></v-ons-icon>
+        <span v-else>Поиск</span>
+      </v-ons-toolbar-button>
+      {{ title }} ddvxvf
+      <!-- кнопка вверху -->
       <v-ons-toolbar-button slot="right" modifier="white-content"
-        @click="$store.commit('splitter/toggle'); showTip(null, 'Try dragging from right edge!')"
+        @click="$store.commit('splitter/toggle'); showTip(null, 'Проведите слправа на лево пальцем!')"
       >
         <v-ons-icon icon="ion-navicon, material:md-menu"></v-ons-icon>
       </v-ons-toolbar-button>
     </custom-toolbar>
 
-    <v-ons-tabbar position="auto"
-      swipeable
-      :modifier="md ? 'autogrow white-content' : null"
+    <v-ons-tabbar position="bottom" modifier="autogrow white-content"
+    swipeable
       :on-swipe="md ? onSwipe : null"
       :tabbar-style="swipeTheme"
       :tabs="tabs"
       :index.sync="index"
-      @postchange="showTip($event, 'Tip: Try swiping pages!')"
-    ></v-ons-tabbar>
+      @postchange="showTip($event, 'Tip: Try swiping pages!');"
+    >
+    <!-- табы -->
+      <v-ons-tab icon="ion-map, material:md-map"></v-ons-tab>
+      <v-ons-tab icon="ion-ios-paper, material:md-collection-text"></v-ons-tab>
+      <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab>
+      <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab>
+      <v-ons-tab icon="ion-search, material:md-search" @click="showTip(null, 'Click Search!'); $store.commit('search/open', true);"></v-ons-tab>
+      <v-ons-tab icon="ion-navicon, material:md-menu" @click.prevent="$store.commit('splitter/toggle')"></v-ons-tab>
+
+  </v-ons-tabbar>
+
+      <v-ons-popover cancelable direction="down" cover-target
+      target="#search-options"
+      :visible.sync="searchOptionsVisible"
+    >
+      <v-ons-list>
+        <v-ons-list-item tappable
+          v-for="(label, key, index) in ['Call history', 'Import/export', 'New contact', 'Settings']"
+          @click="searchOptionsVisible = false"
+          :key="label"
+          :modifier="md ? 'nodivider' : 'longdivider'"
+        >
+                  <!-- <label class="center" for="switch1">
+          Switch ({{ switchOn ? 'on' : 'off' }})
+        </label> -->
+        <div class="right">
+          <v-ons-switch :input-id=key>
+          </v-ons-switch>
+        </div>
+          <div class="center">{{ label }}</div>
+        </v-ons-list-item>
+      </v-ons-list>
+    </v-ons-popover>
   </v-ons-page>
 </template>
 
 <script>
-import Camera from './pages/Camera.vue';
+import Map from './pages/Map.vue';
 import Home from './pages/Home.vue';
 import Forms from './pages/Forms.vue';
 import Animations from './pages/Animations.vue';
-
+import Chat from './pages/Chat.vue';
+import Search from './pages/Search.vue';
+ 
 // Just a linear interpolation formula
 const lerp = (x0, x1, t) => parseInt((1 - t) * x0 + t * x1, 10);
 // RGB colors
@@ -37,6 +76,8 @@ const purple = [103, 58, 183];
 export default {
   data () {
     return {
+      searchOptionsVisible: false,
+      myMessage: '',
       shutUp: !this.md,
       showingTip: false,
       colors: red,
@@ -44,12 +85,13 @@ export default {
       topPosition: 0,
       tabs: [
         {
-          label: this.md ? null : 'Camera',
-          icon: 'ion-camera, material:md-camera',
-          page: Camera,
+          title: 'Map',
+          label: 'Map',
+          icon: this.md ? null : 'ion-map',
+          page: Map,
           theme: red,
-          style: this.md ? { maxWidth: '60px' } : {},
-          top: -105 // Toolbar + Tabbar heights
+          style: { maxWidth: '50px' },
+          top: -10 // Toolbar + Tabbar heights
         },
         {
           label: 'Home',
@@ -64,9 +106,15 @@ export default {
           theme: blue
         },
         {
-          label: 'Anim',
-          icon: this.md ? null : 'ion-film-marker',
-          page: Animations,
+          label: 'Chat',
+          icon: this.md ? null : 'ion-chatboxes',
+          page: Chat,
+          theme: purple
+        },
+        {
+          label: 'Search',
+          icon: this.md ? null : 'ion-search',
+          page: Search,
           theme: purple
         }
       ]
@@ -108,7 +156,7 @@ export default {
       }
     },
     title() {
-      return this.md ? 'Onsen UI' : this.tabs[this.index].title || this.tabs[this.index].label;
+      return this.tabs[this.index].title || this.tabs[this.index].label;
     },
     swipeTheme() {
       return this.md && {
@@ -142,4 +190,6 @@ export default {
 .page--material .tabbar--white-content__border {
   background-color: white;
 }
+
+
 </style>

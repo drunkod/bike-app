@@ -1,35 +1,81 @@
+import Vue from 'vue';
+import Vuex from 'vuex';
+import VueOnsen from 'vue-onsenui';
+import CustomToolbar from './partials/CustomToolbar.vue';
+import storejs from './store.js';
+import AppNavigator from './AppNavigator.vue';
+
+import Vue2Leaflet from 'vue2-leaflet';
+import leafletfullscreen from 'leaflet-fullscreen';
+import VueFuse from 'vue-fuse';
+import jsSHA from 'jssha';
+import firebase from 'firebase';
+import 'firebase/firestore';
+
+import Vuexfire from 'vuexfire';
+//import leafletfullscreen from '../node_modules/leaflet-fullscreen/dist/Leaflet.fullscreen.js';
+//import Vue2Leaflet from '../node_modules/vue2-leaflet/dist/vue2-leaflet.min.js';
+//import 'https://unpkg.com/leaflet@1.2.1/dist/leaflet.js';
+//import 'https://unpkg.com/leaflet@1.0.3/dist/leaflet.js';
+//import '../src/assets/js/env_init.js'; // Onsen UI basic CSS
+
+//import '../src/assets/js/xd_connection.js'; // VK open api
+
 import 'onsenui/css/onsenui.css'; // Onsen UI basic CSS
 // import 'onsenui/css/onsen-css-components.css'; // Default Onsen UI CSS components
 import './onsen-css-components.css'; // Onsen UI CSS components source for custom themes (requires cssnext)
 
-import Vue from 'vue';
-import Vuex from 'vuex';
-import VueOnsen from 'vue-onsenui'; // For UMD
-// import VueOnsen from 'vue-onsenui/esm'; // For ESM
-// import * as OnsenComponents from './onsen-components'; // For ESM
-import storeLike from './store.js';
-import CustomToolbar from './partials/CustomToolbar.vue';
-import AppNavigator from './AppNavigator.vue';
 
+import '../node_modules/leaflet/dist/leaflet.css';
+import '../node_modules/leaflet-fullscreen/dist/leaflet.fullscreen.css';
+import '../src/assets/js/leaflet.groupedlayercontrol.js'; // Onsen UI basic CSS
+import '../src/assets/css/leaflet.groupedlayercontrol.css';
 Vue.use(Vuex);
 Vue.use(VueOnsen);
-
-// Register components globally
-// Object.values(OnsenComponents).forEach(component => Vue.component(component.name, component)); // For ESM
+Vue.use(Vue2Leaflet);
+Vue.use(leafletfullscreen);
+Vue.use(VueFuse);
+Vue.use(firebase);
+//Vue.use(Vuexfire.default)
+// Vue.use(firebaseMutations);
+// Vue.use(firebaseAction);
 Vue.component('custom-toolbar', CustomToolbar); // Common toolbar
 
-new Vue({
+Vue.component('v-map', Vue2Leaflet.Map);
+Vue.component('v-tilelayer', Vue2Leaflet.TileLayer);
+Vue.component('v-marker', Vue2Leaflet.Marker);
+
+  // Initialize Firebase
+  var config = {
+    apiKey: "AIzaSyB1cVCSJKXWz39bozaiQ6twoMAuQqjTHs0",
+    authDomain: "bike-chel.firebaseapp.com",
+    databaseURL: "https://bike-chel.firebaseio.com",
+    projectId: "bike-chel",
+    storageBucket: "bike-chel.appspot.com",
+    messagingSenderId: "215609627824"
+  };
+  firebase.initializeApp(config);
+  const db = firebase.firestore();
+
+var bus = new Vue({
   el: '#app',
   render: h => h(AppNavigator),
-  store: new Vuex.Store(storeLike),
+  store: new Vuex.Store(storejs),
   beforeCreate() {
     // Shortcut for Material Design
     Vue.prototype.md = this.$ons.platform.isAndroid();
-
-    // Set iPhoneX flag based on URL
-    if (window.location.search.match(/iphonex/i)) {
-      document.documentElement.setAttribute('onsflag-iphonex-portrait', '');
-      document.documentElement.setAttribute('onsflag-iphonex-landscape', '');
-    }
+     
+        this.$store.dispatch('db/setPostsRef', db.collection('now')).then(() => {
+          this.$store.dispatch('db/setUsersRef', db.collection('users'));
+        })
+      
+  
+  
   }
 });
+
+var shaObj = new jsSHA("SHA-1", "TEXT");
+var hash = shaObj.getHash("HEX");
+console.log(shaObj);
+console.log(hash);
+console.log("Привет");

@@ -40,14 +40,14 @@
       <v-ons-icon icon="md-face"></v-ons-icon>
     </v-ons-fab>
 
-    <v-ons-fab position="bottom left">
+    <v-ons-fab position="bottom left"  modifier="mini">
       <v-ons-icon icon="md-car"></v-ons-icon>
     </v-ons-fab>
 
     <v-ons-speed-dial position="bottom right" direction="up"
       :open.sync="spdOpen"
     >
-      <v-ons-fab>
+      <v-ons-fab modifier="mini">
         <v-ons-icon icon="md-share"></v-ons-icon>
       </v-ons-fab>
 
