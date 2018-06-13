@@ -1,13 +1,13 @@
 <template>
   <v-ons-page >
     <div class="content">
-<div class="hide">
-  </div>
     </div>
     <div id="map" style="height: 100%;">
     <v-map ref="map" @l-overlayremove="overlayremove" @l-overlayadd="overlayadd" :zoom="zoom" :center="center" :min-zoom="minZoom" :max-zoom="maxZoom" :dragging=dragging :fullscreenControl=fullscreenControl :bounds=bounds>
     <v-tilelayer :url="url" :attribution="attribution"></v-tilelayer>
+
     </v-map>
+   
     </div>
     <v-ons-popover cancelable @click="actionSheetInfo.animation = 'none'; actionSheetInfo.visible = false; transition('lift-md', actionSheetInfo.title);"
         :visible.sync="actionSheetInfo.visible"
@@ -16,7 +16,6 @@
       >
         <p style="text-align: center">Lorem ipsum</p>
     </v-ons-popover>
-
 
   </v-ons-page>
 </template>
@@ -1496,6 +1495,7 @@ export default {
 <style scoped>
 @import "~leaflet.markercluster/dist/MarkerCluster.css";
 @import "~leaflet.markercluster/dist/MarkerCluster.Default.css";
+
 .camera {
   width: 100%;
   height: 100%;

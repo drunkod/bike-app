@@ -14,8 +14,8 @@
         <v-ons-icon icon="ion-navicon, material:md-menu"></v-ons-icon>
       </v-ons-toolbar-button>
     </custom-toolbar>
-
-    <v-ons-tabbar position="bottom" modifier="autogrow white-content"
+<div class="page53">
+    <v-ons-tabbar :style="swipePositionTabbar" position="bottom" modifier="autogrow white-content"
     swipeable
       :on-swipe="md ? onSwipe : null"
       :tabbar-style="swipeTheme"
@@ -23,6 +23,8 @@
       :index.sync="index"
       @postchange="showTip($event, 'Tip: Try swiping pages!');"
     >
+
+
     <!-- табы -->
       <v-ons-tab icon="ion-map, material:md-map"></v-ons-tab>
       <v-ons-tab icon="ion-ios-paper, material:md-collection-text"></v-ons-tab>
@@ -32,6 +34,7 @@
       <v-ons-tab icon="ion-navicon, material:md-menu" @click.prevent="$store.commit('splitter/toggle')"></v-ons-tab>
 
   </v-ons-tabbar>
+</div>
 
       <v-ons-popover cancelable direction="down" cover-target
       target="#search-options"
@@ -91,7 +94,7 @@ export default {
           page: Map,
           theme: red,
           style: { maxWidth: '50px' },
-          top: -10 // Toolbar + Tabbar heights
+          top: -55 // Toolbar + Tabbar heights
         },
         {
           label: 'Home',
@@ -165,8 +168,15 @@ export default {
       }
     },
     swipePosition() {
-      return this.md && {
+     return this.md && 
+        {
         top: this.topPosition + 'px',
+        transition: `all ${this.animationOptions.duration || 0}s ${this.animationOptions.timing || ''}`
+      }
+    },
+    swipePositionTabbar() {
+      return this.md && {
+        bottom: this.topPosition + 'px',
         transition: `all ${this.animationOptions.duration || 0}s ${this.animationOptions.timing || ''}`
       }
     }
@@ -189,6 +199,9 @@ export default {
 
 .page--material .tabbar--white-content__border {
   background-color: white;
+}
+.ons-swiper-target {
+  overflow: hidden;
 }
 
 

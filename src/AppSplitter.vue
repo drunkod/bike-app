@@ -2,7 +2,7 @@
 <template>
   <v-ons-page>
     <v-ons-splitter>
-      <v-ons-splitter-side id="menu" swipeable swipe-threshold="0.5" side="right" collapse=""
+      <v-ons-splitter-side id="menu" :swipeable="this.$store.state.tabbar.index !== 0" swipe-threshold="0.5" side="right" collapse=""
         width="260px"
         :swipe-target-width="md && 100"
         :animation="md ? 'overlay' : 'reveal'"
@@ -14,6 +14,9 @@
 
       <v-ons-splitter-content>
       <!-- в таббар основной >>>>>>>>>>>>>>>>> -->
+            <timeline :style="swipePositionTimeline">
+    </timeline> 
+
         <app-tabbar></app-tabbar>
       </v-ons-splitter-content>
     </v-ons-splitter>
@@ -21,6 +24,8 @@
 </template>
 
 <script>
+import timeline from "./partials/timeline.vue";
+
 //в таббар основное >>>>>>>>>>>>>
 import AppTabbar from './AppTabbar.vue';
 //в боковом сплитере меню
@@ -35,9 +40,25 @@ export default {
       set(newValue) {
         this.$store.commit('splitter/toggle', newValue)
       }
+      },
+    swipePositionTimeline() {
+      if (this.md && this.$store.state.tabbar.index === 0) {
+      return {
+        bottom: '0px',
+        transition: 'all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)'
     }
+         
+      } else if (!this.md && this.$store.state.tabbar.index === 0) {
+      return {
+        bottom: '48px',
+        transition: 'all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)'
+    }
+      }
+      
+    }
+
   },
-  components: { AppTabbar, MenuPage }
+  components: { AppTabbar, MenuPage, timeline }
 };
 </script>
 

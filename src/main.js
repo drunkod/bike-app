@@ -25,7 +25,7 @@ import 'onsenui/css/onsenui.css'; // Onsen UI basic CSS
 // import 'onsenui/css/onsen-css-components.css'; // Default Onsen UI CSS components
 import './onsen-css-components.css'; // Onsen UI CSS components source for custom themes (requires cssnext)
 
-
+import '../node_modules/vue2vis/dist/vue2vis.css';
 import '../node_modules/leaflet/dist/leaflet.css';
 import '../node_modules/leaflet-fullscreen/dist/leaflet.fullscreen.css';
 import '../src/assets/js/leaflet.groupedlayercontrol.js'; // Onsen UI basic CSS

@@ -1,15 +1,18 @@
 <template>
+<div class="panelvis">
     <timeline ref="timeline"
     :items="items"
     :groups="groups"
     :options="options">
     </timeline>
+    </div>
+
 </template>
 
 <script>
-import timeline from "vue2vis.Timeline";
+import { Timeline } from 'vue2vis';
 export default {
-    components: { timeline },
+    components: { Timeline },
     data() {
         return {
         groups: [{
@@ -23,7 +26,7 @@ export default {
             content: 'Item 1'
         }],
         options: {
-            editable: true,
+            editable: true 
         }
         }
     },
@@ -35,7 +38,22 @@ export default {
 };
 </script>
 
+<style>
+
+
+
+</style>
+
 <style scoped>
+
+
+.panelvis {
+    background-color: rgba(255, 255, 255, 0.7);
+    z-index: 1000000;
+    bottom: -110px;
+    width: 100%;
+    position: fixed;
+}
 .right-icon {
   margin-left: 10px;
 }
