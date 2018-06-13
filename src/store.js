@@ -117,25 +117,18 @@ export default {
           switch (name) {
             case "borough":
               return state.result.borough;
-              break;
             case "shop":
               return state.result.shop;
-              break;
             case "master":
               return state.result.master;
-              break;
             case "park":
               return state.result.park;
-              break;
             case "onlinebike":
               return state.result.onlinebike;
-              break;
             case "eventbike":
               return state.result.eventbike;
-              break;
             case "roadbike":
               return state.result.roadbike;
-              break;
             default:
               console.log("нет такого поиска");
           }
@@ -172,25 +165,18 @@ export default {
           switch (name) {
             case "borough":
               return state.search.borough;
-              break;
             case "shop":
               return state.search.shop;
-              break;
             case "master":
               return state.search.master;
-              break;
             case "park":
               return state.search.park;
-              break;
             case "onlinebike":
               return state.search.onlinebike;
-              break;
             case "eventbike":
               return state.search.eventbike;
-              break;
             case "roadbike":
               return state.search.roadbike;
-              break;
             default:
               console.log("нет такого поиска");
           }
@@ -385,10 +371,75 @@ export default {
         question: []
       },
       getters: {
+        geojson: state => name => {
+          const geoJsonFunc = function(item) {
+            return {
+              "type": "Feature",
+              "properties": {
+                "item": item
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [item.geo.long, item.geo.lat]
+              }
+            }
+          };
+          switch (name) {
+            case "now":
+              return {
+                "type": "FeatureCollection",
+                "features": state.now.map(geoJsonFunc)
+            }
+            case "users":
+            return {
+              "type": "FeatureCollection",
+              "features": state.users.map(geoJsonFunc)
+            }
+            case "event":
+            return {
+              "type": "FeatureCollection",
+              "features": state.event.map(geoJsonFunc)
+            }
+            case "report":
+            return {
+              "type": "FeatureCollection",
+              "features": state.report.map(geoJsonFunc)
+            }
+            case "market":
+            return {
+              "type": "FeatureCollection",
+              "features": state.market.map(geoJsonFunc)
+            }
+            case "question":
+            return {
+              "type": "FeatureCollection",
+              "features": state.question.map(geoJsonFunc)
+            }
+            default:
+              console.log("нет такого geojsonа");
+          }
+        },
+        timeline_items: (state, getters) => {
+          let n = 0;
+          const timeLineFunc = function(item) {
+            
+            return {
+              id: n++,
+              group: 0,
+              type_post: item.type,
+              start: item.tst.create,
+              content: item.msg
+            }
+          };
+
+            return getters.posts.map(timeLineFunc)
+
+        },
         posts: state => [...state.now, ...state.users,
            ...state.event, ...state.report, ...state.sos,
             ...state.market,...state.question],
-      },
+        posts_now: state => [...state.now]
+         },
       actions: {
         setNowRef: firebaseAction(({
           bindFirebaseRef

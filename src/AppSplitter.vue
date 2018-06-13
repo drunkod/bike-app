@@ -14,8 +14,8 @@
 
       <v-ons-splitter-content>
       <!-- в таббар основной >>>>>>>>>>>>>>>>> -->
-            <timeline :style="swipePositionTimeline">
-    </timeline> 
+            <time2line :style="swipePositionTimeline">
+    </time2line> 
 
         <app-tabbar></app-tabbar>
       </v-ons-splitter-content>
@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import timeline from "./partials/timeline.vue";
+import time2line from "./partials/timeline.vue";
 
 //в таббар основное >>>>>>>>>>>>>
 import AppTabbar from './AppTabbar.vue';
@@ -58,7 +58,7 @@ export default {
     }
 
   },
-  components: { AppTabbar, MenuPage, timeline }
+  components: { AppTabbar, MenuPage, time2line }
 };
 </script>
 

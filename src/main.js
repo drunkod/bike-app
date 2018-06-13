@@ -62,7 +62,7 @@ var bus = new Vue({
   render: h => h(AppNavigator),
   store: new Vuex.Store(storejs),
   beforeCreate() {
-    // Shortcut for Material Design
+    // Shortcut for MaterialDesign
     Vue.prototype.md = this.$ons.platform.isAndroid();
      
         this.$store.dispatch('db/setNowRef', db.collection('now')).then(() => {
@@ -74,7 +74,7 @@ var bus = new Vue({
           this.$store.dispatch('db/setQuestionRef', db.collection('question'));
         })
       
-  
+
   
   }
 });

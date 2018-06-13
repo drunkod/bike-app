@@ -28,7 +28,7 @@ import markerClusterGroup from "leaflet.markercluster";
 import {
   // mapActions,
    mapState,
-   // mapGetters,
+   mapGetters,
   mapMutations
 } from "vuex";
 // map init
@@ -181,6 +181,12 @@ export default {
     };
   },
   watch: {
+    posts_now: function() {
+      console.log("change_geojson_now" + this.geoJson('now'));
+      if (this.posts_now) {
+        this.addOnlineBikeMap('now');
+      }
+    },
     // эта функция запускается при любом изменении вопроса
     select_borough: function() {
       console.log("setStyle" + this.select_borough);
@@ -254,6 +260,10 @@ export default {
     ...mapState({
       SelectedResult: state => state.search.SelectedResult
     }),
+    ...mapGetters({ 
+      geoJson: "db/geojson",
+      posts_now: "db/posts_now"
+    }),
     click_layer_id: function() {
       return this.$store.state.map.click_layer_id;
     },
@@ -323,9 +333,8 @@ export default {
       });
       this.onlineBikeLayer = L.geoJson(null);
       this.onlineBike_map = this.onlineBike(null);
-      // axios.get("../../src/assets/geojson/onlineBike.geojson").then(response => {
-      //   this.onlineBike_map.addData(response.data);
-      // });
+      this.addOnlineBikeMap('now');  
+
       this.eventBikeLayer = L.geoJson(null);
       this.eventBike_map = this.eventBike(null);
       // axios.get("../../src/assets/geojson/eventBike.geojson").then(response => {
@@ -339,6 +348,9 @@ export default {
       this.initMapLayers();
       this.addMapLayer(this.osm);
       this.addlayerControls();
+    },
+    addOnlineBikeMap(type){
+      this.onlineBike_map.addData(this.geoJson(type));
     },
     setView(lat, lng) {
           this.$refs.map.mapObject.setView([lat, lng], 17);

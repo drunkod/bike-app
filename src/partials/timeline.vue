@@ -10,30 +10,59 @@
 </template>
 
 <script>
-import { Timeline } from 'vue2vis';
+var moment = require('moment');
+import { Timeline, DataSet } from 'vue2vis';
+import {
+  // mapActions,
+   //mapState,
+   mapGetters,
+  //mapMutations
+} from "vuex";
+
 export default {
     components: { Timeline },
     data() {
         return {
         groups: [{
-            id: 0,
-            content: 'Group 1'
-        }],
-        items: [{
-            id: 0,
-            group: 0,
-            start: new Date(),
-            content: 'Item 1'
+            id: 0
         }],
         options: {
-            editable: true 
+            editable: true,
+            locale: 'ru',
+            start: this.now().clone().add(-3, 'days'),
+  end: this.now().clone().add(11, 'days'),
+  zoomMin: 1000 * 60 * 60 * 24, // a day
+  zoomMax: 1000 * 60 * 60 * 24 * 30 * 3 // three months
+
         }
         }
     },
     mounted() {
     this.$nextTick(function () {
         
-        })
+
+//orientation: 'top',
+  
+    })
+    },
+    computed: {
+    
+    ...mapGetters({
+      timeline_items: "db/timeline_items"
+    }),
+    items() {
+        return new DataSet({
+  type: {
+    start: 'ISODate',
+    end: 'ISODate'
+  }
+})
+    }
+    },
+    methods: {
+        now(){
+            return moment().minutes(0).seconds(0).milliseconds(0);
+        }
     }
 };
 </script>
