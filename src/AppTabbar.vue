@@ -200,9 +200,5 @@ export default {
 .page--material .tabbar--white-content__border {
   background-color: white;
 }
-.ons-swiper-target {
-  overflow: hidden;
-}
-
 
 </style>

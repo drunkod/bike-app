@@ -65,8 +65,13 @@ var bus = new Vue({
     // Shortcut for Material Design
     Vue.prototype.md = this.$ons.platform.isAndroid();
      
-        this.$store.dispatch('db/setPostsRef', db.collection('now')).then(() => {
+        this.$store.dispatch('db/setNowRef', db.collection('now')).then(() => {
           this.$store.dispatch('db/setUsersRef', db.collection('users'));
+          this.$store.dispatch('db/setEventRef', db.collection('event'));
+          this.$store.dispatch('db/setReportRef', db.collection('report'));
+          this.$store.dispatch('db/setSosRef', db.collection('sos'));
+          this.$store.dispatch('db/setMarketRef', db.collection('market'));
+          this.$store.dispatch('db/setQuestionRef', db.collection('question'));
         })
       
   

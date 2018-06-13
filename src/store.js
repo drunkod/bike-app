@@ -378,12 +378,19 @@ export default {
       state: {
         now: [],
         users: [],
+        event: [],
+        report: [],
+        sos: [],
+        market: [],
+        question: []
       },
       getters: {
-        posts: state => [...state.now, ...state.users],
+        posts: state => [...state.now, ...state.users,
+           ...state.event, ...state.report, ...state.sos,
+            ...state.market,...state.question],
       },
       actions: {
-        setPostsRef: firebaseAction(({
+        setNowRef: firebaseAction(({
           bindFirebaseRef
         }, ref) => {
           bindFirebaseRef('now', ref)
@@ -393,6 +400,31 @@ export default {
         }, ref) => {
           bindFirebaseRef('users', ref)
         }),
+        setEventRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('event', ref)
+        }),
+        setReportRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('report', ref)
+        }),
+        setSosRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('sos', ref)
+        }),
+        setMarketRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('market', ref)
+        }),
+        setQuestionRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('question', ref)
+        })
       },
     }
   }
