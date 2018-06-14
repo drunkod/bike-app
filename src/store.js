@@ -477,6 +477,187 @@ export default {
           bindFirebaseRef('question', ref)
         })
       },
+    },
+    timeline: {
+      strict: true,
+      namespaced: true,
+      state: {
+        items: []
+      },
+      getters: {
+        geojson: state => name => {
+          const geoJsonFunc = function(item) {
+            return {
+              "type": "Feature",
+              "properties": {
+                "item": item
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [item.geo.long, item.geo.lat]
+              }
+            }
+          };
+          switch (name) {
+            case "now":
+              return {
+                "type": "FeatureCollection",
+                "features": state.now.map(geoJsonFunc)
+            }
+            case "users":
+            return {
+              "type": "FeatureCollection",
+              "features": state.users.map(geoJsonFunc)
+            }
+            case "event":
+            return {
+              "type": "FeatureCollection",
+              "features": state.event.map(geoJsonFunc)
+            }
+            case "report":
+            return {
+              "type": "FeatureCollection",
+              "features": state.report.map(geoJsonFunc)
+            }
+            case "market":
+            return {
+              "type": "FeatureCollection",
+              "features": state.market.map(geoJsonFunc)
+            }
+            case "question":
+            return {
+              "type": "FeatureCollection",
+              "features": state.question.map(geoJsonFunc)
+            }
+            default:
+              console.log("нет такого geojsonа");
+          }
+        },
+        timeline_items: (state, getters) => {
+          let n = 0;
+          const timeLineFunc = function(item) {
+            
+            return {
+              id: n++,
+              group: 0,
+              type_post: item.type,
+              start: item.tst.create,
+              content: item.msg
+            }
+          };
+
+            return getters.posts.map(timeLineFunc)
+
+        },
+        posts: state => [...state.now, ...state.users,
+           ...state.event, ...state.report, ...state.sos,
+            ...state.market,...state.question],
+        posts_now: state => [...state.now]
+         },
+      actions: {
+        setNowRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('now', ref)
+        }),
+        setUsersRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('users', ref)
+        }),
+        setEventRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('event', ref)
+        }),
+        setReportRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('report', ref)
+        }),
+        setSosRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('sos', ref)
+        }),
+        setMarketRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('market', ref)
+        }),
+        setQuestionRef: firebaseAction(({
+          bindFirebaseRef
+        }, ref) => {
+          bindFirebaseRef('question', ref)
+        })
+      },
+    },
+    feed: {
+      // VuexFire will check the type of the property to bind as an array or as
+      // an object
+      strict: true,
+      namespaced: true,
+      state: {
+        now: [],
+        users: [],
+        event: [],
+        report: [],
+        sos: [],
+        market: [],
+        question: []
+      },
+      getters: {
+        feed_all: state => [...state.now, ...state.users,
+           ...state.event, ...state.report, ...state.sos,
+            ...state.market,...state.question],
+        feed_now: state => [...state.now]
+         },
+      mutations: {
+        setNow(state, payload) {
+          state.now.push(payload);
+        },
+        setUsers(state, payload) {
+          state.users.push(payload);
+        },
+        setEvent(state, payload) {
+          state.event.push(payload);
+        },
+        setReport(state, payload) {
+          state.report.push(payload);
+        },
+        setSos(state, payload) {
+          state.sos.push(payload);
+        },
+        setMarket(state, payload) {
+          state.market.push(payload);
+        },
+        setQuestion(state, payload) {
+          state.question.push(payload);
+        }
+      },
+      actions: {
+        setNow ({commit}, payload){
+          commit('setNow', payload)
+        },
+        setUsers ({commit}, payload){
+          commit('setUsers', payload)
+        },
+        setEvent ({commit}, payload){
+          commit('setEvent', payload)
+        },
+        setReport ({commit}, payload){
+          commit('setReport', payload)
+        },
+        setSos ({commit}, payload){
+          commit('setSos', payload)
+        },
+        setMarket ({commit}, payload){
+          commit('setMarket', payload)
+        },
+        setQuestion ({commit}, payload){
+          commit('setQuestion', payload)
+        }
+      }
     }
   }
 };

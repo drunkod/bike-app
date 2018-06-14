@@ -26,7 +26,6 @@ export default {
         groups: [{
             id: 0
         }],
-        items: new DataSet(this.getItems),
         options: {
             editable: true,
             locale: 'ru',
@@ -51,7 +50,7 @@ export default {
     ...mapGetters({
       timeline_items: "db/timeline_items"
     }),
-    getItems: function() {
+    items: function() {
             return this.timeline_items
     }
     },
@@ -74,8 +73,8 @@ export default {
 
 .panelvis {
     background-color: rgba(255, 255, 255, 0.7);
-    z-index: 1000000;
-    bottom: -110px;
+    z-index: 10;
+    bottom: -1100px;
     width: 100%;
     position: fixed;
 }
