@@ -26,6 +26,7 @@ export default {
         groups: [{
             id: 0
         }],
+        items: new DataSet(this.getItems),
         options: {
             editable: true,
             locale: 'ru',
@@ -50,13 +51,8 @@ export default {
     ...mapGetters({
       timeline_items: "db/timeline_items"
     }),
-    items() {
-        return new DataSet({
-  type: {
-    start: 'ISODate',
-    end: 'ISODate'
-  }
-})
+    getItems: function() {
+            return this.timeline_items
     }
     },
     methods: {
