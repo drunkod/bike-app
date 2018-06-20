@@ -24,9 +24,24 @@
 import Popup from "./Popup.vue";
 import axios from "axios";
 import Leaflet from "leaflet";
+import boroughsGeojson from "../../src/assets/geojson/boroughs.geojson"
+import roadbikeGeojson from "../../src/assets/geojson/roadbike.geojson"
+import easyrouteGeojson from "../../src/assets/geojson/easyroute.geojson"
+import routeGeojson from "../../src/assets/geojson/route.geojson"
+import shopGeojson from "../../src/assets/geojson/shop.geojson"
+import masterGeojson from "../../src/assets/geojson/master.geojson"
+import parkGeojson from "../../src/assets/geojson/park.geojson"
+
+import shopSvg from "../../src/assets/img/shop.svg"
+import repairSvg from "../../src/assets/img/repair.svg"
+import parkSvg from "../../src/assets/img/park.svg"
+import sosSvg from "../../src/assets/img/sos.svg"
+import onlineSvg from "../../src/assets/img/online.svg"
+import eventSvg from "../../src/assets/img/event.svg"
+
 import markerClusterGroup from "leaflet.markercluster";
 import {
-  // mapActions,
+  mapActions,
    mapState,
    mapGetters,
   mapMutations
@@ -181,11 +196,16 @@ export default {
     };
   },
   watch: {
-    posts_now: function() {
-      console.log("change_geojson_now" + this.geoJson('now'));
-      if (this.posts_now) {
-        this.addOnlineBikeMap('now');
-      }
+    geojson_now: function() {
+      console.log("change_geojson_now");
+        
+        // this.clearTimeline(type);
+        this.addMap(this.geojson_now);
+    },
+    
+    db_now: function() {
+      console.log("setGeoJson");
+         this.setGeoJson(this.geoJson_fromDb('now'));
     },
     // эта функция запускается при любом изменении вопроса
     select_borough: function() {
@@ -258,11 +278,13 @@ export default {
   },
   computed: {
     ...mapState({
-      SelectedResult: state => state.search.SelectedResult
-    }),
-    ...mapGetters({ 
-      geoJson: "db/geojson",
-      posts_now: "db/posts_now"
+      SelectedResult: state => state.search.SelectedResult,
+      geojson_now: state => state.map.geoJson.now,
+      selected_geojson_now: state => state.map.SelectedGeoJson.now, 
+      }),
+    ...mapGetters({
+      db_now: "db/db_now",
+
     }),
     click_layer_id: function() {
       return this.$store.state.map.click_layer_id;
@@ -285,8 +307,70 @@ export default {
   },
   methods: {
     ...mapMutations({
-      setSearch: "search/setSearch"
+      setGeoJson:"map/setGeoJson",
+      setSearch: "search/setSearch",
+      timelineVisibleGroup: "timeline/visible_group",
+      clearTimeline: "timeline/clear",  
+      }),
+    ...mapActions(
+      {
+      timelineSet: "timeline/set"
     }),
+    geoJson_fromDb(type) {
+          
+          const geoJsonFunc = function(item) {
+            return {
+              "type": "Feature",
+              "properties": {
+                "item": item
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [item.geo.long, item.geo.lat]
+              }
+            }
+          }; 
+          switch (type) {
+            case "now":
+            return {
+                "type_post": type,
+                "type": "FeatureCollection",
+                "features": this.db_now.map(geoJsonFunc)
+            }
+            // case "users":
+            // return {
+            //   "type_post": name,
+            //   "type": "FeatureCollection",
+            //   "features": state.users.map(geoJsonFunc)
+            // }
+            // case "event":
+            // return {
+            //   "type_post": name,
+            //   "type": "FeatureCollection",
+            //   "features": state.event.map(geoJsonFunc)
+            // }
+            // case "report":
+            // return {
+            //   "type_post": name,
+            //   "type": "FeatureCollection",
+            //   "features": state.report.map(geoJsonFunc)
+            // }
+            // case "market":
+            // return {
+            //   "type_post": name,
+            //   "type": "FeatureCollection",
+            //   "features": state.market.map(geoJsonFunc)
+            // }
+            // case "question":
+            // return {
+            //   "type_post": name,
+            //   "type": "FeatureCollection",
+            //   "features": state.question.map(geoJsonFunc)
+            // }
+            default:
+              console.log("нет такого geojsonа");
+          }
+    },
     initMap() {
       /* Overlay Layers */
 
@@ -299,41 +383,42 @@ export default {
         radius: 10
       };
       this.boroughs_map = this.boroughs(null);
-      axios.get("../../src/assets/geojson/boroughs.geojson").then(response => {
+      axios.get(boroughsGeojson).then(response => {
         this.boroughs_map.addData(response.data);
         this.$refs.map.mapObject.addLayer(this.boroughs_map);
       });
       this.roadbike_map = this.roadbike(null);
-      axios.get("../../src/assets/geojson/roadbike.geojson").then(response => {
+      axios.get(roadbikeGeojson).then(response => {
         this.roadbike_map.addData(response.data);
       });
       this.easyroute_map = this.easyroute(null);
-      axios.get("../../src/assets/geojson/easyroute.geojson").then(response => {
+      axios.get(easyrouteGeojson).then(response => {
         this.easyroute_map.addData(response.data);
       });
       this.route_map = this.route(null);
-      axios.get("../../src/assets/geojson/route.geojson").then(response => {
+      axios.get(routeGeojson).then(response => {
         this.route_map.addData(response.data);
       });
       this.markers = new L.MarkerClusterGroup(this.clusterOptions);
       this.shopLayer = L.geoJson(null);
       this.shop_map = this.shop(null);
-      axios.get("../../src/assets/geojson/shop.geojson").then(response => {
+      axios.get(shopGeojson).then(response => {
         this.shop_map.addData(response.data);
       });
       this.masterLayer = L.geoJson(null);
       this.master_map = this.master(null);
-      axios.get("../../src/assets/geojson/master.geojson").then(response => {
+      axios.get(masterGeojson).then(response => {
         this.master_map.addData(response.data);
       });
       this.parkLayer = L.geoJson(null);
       this.park_map = this.park(null);
-      axios.get("../../src/assets/geojson/park.geojson").then(response => {
+      axios.get(parkGeojson).then(response => {
         this.park_map.addData(response.data);
       });
       this.onlineBikeLayer = L.geoJson(null);
       this.onlineBike_map = this.onlineBike(null);
-      this.addOnlineBikeMap('now');  
+      // this.addMap('now');  
+
 
       this.eventBikeLayer = L.geoJson(null);
       this.eventBike_map = this.eventBike(null);
@@ -349,8 +434,38 @@ export default {
       this.addMapLayer(this.osm);
       this.addlayerControls();
     },
-    addOnlineBikeMap(type){
-      this.onlineBike_map.addData(this.geoJson(type));
+    addMap(geojson){
+      //todo!!!
+      this.clearTimeline(geojson.type_post)
+             switch (geojson.type_post) {
+               case 'now':
+                 this.onlineBikeLayer.remove();
+                 this.onlineBike_map.clearLayers();
+                 this.onlineBike_map.addData(geojson);
+                 this.$refs.map.mapObject.addLayer(this.onlineBikeLayer);
+                 break;
+               case 'users':
+                 state.users.push(payload);
+                 break;
+               case 'event':
+                 state.event.push(payload);
+                 break;
+               case 'report':
+                 state.report.push(payload);
+                 break;
+               case 'sos':
+                 state.sos.push(payload);
+                 break;
+               case 'market':
+                 state.market.push(payload);
+                 break;
+               case 'question':
+                 state.question.push(payload);
+                 break;
+               default:
+                 break;
+             }
+
     },
     setView(lat, lng) {
           this.$refs.map.mapObject.setView([lat, lng], 17);
@@ -713,7 +828,7 @@ export default {
         pointToLayer: function(feature, latlng) {
           return L.marker(latlng, {
             icon: L.icon({
-              iconUrl: "../../src/assets/img/shop.svg",
+              iconUrl: shopSvg,
               iconSize: [24, 28],
               iconAnchor: [12, 28],
               popupAnchor: [0, -25]
@@ -801,7 +916,7 @@ export default {
         pointToLayer: function(feature, latlng) {
           return L.marker(latlng, {
             icon: L.icon({
-              iconUrl: "../../src/assets/img/repair.svg",
+              iconUrl: repairSvg,
               iconSize: [24, 28],
               iconAnchor: [12, 28],
               popupAnchor: [0, -25]
@@ -905,7 +1020,7 @@ export default {
         pointToLayer: function(feature, latlng) {
           return L.marker(latlng, {
             icon: L.icon({
-              iconUrl: "../../src/assets/img/park.svg",
+              iconUrl: parkSvg,
               iconSize: [24, 28],
               iconAnchor: [12, 28],
               popupAnchor: [0, -25]
@@ -979,246 +1094,62 @@ export default {
       });
     },
     onlineBike(geoJsonData) {
-      var this_vue = this;
-      return L.geoJson(geoJsonData, {
-        pointToLayer: function(feature, latlng) {
-          if (feature.properties.type_online === "sos") {
-            return L.marker(latlng, {
-              icon: L.icon({
-                iconUrl: "../../src/assets/img/sos.svg",
-                iconSize: [24, 28],
-                iconAnchor: [12, 28],
-                popupAnchor: [0, -25]
-              }),
-              title: feature.properties.NAME,
-              riseOnHover: true
-            });
-          } else {
-            return L.marker(latlng, {
-              icon: L.icon({
-                iconUrl: "../../src/assets/img/online.svg",
-                iconSize: [24, 28],
-                iconAnchor: [12, 28],
-                popupAnchor: [0, -25]
-              }),
-              title: feature.properties.NAME,
-              riseOnHover: true
-            });
-          }
-        },
-        onEachFeature: function(feature, layer) {
-          if (feature.properties) {
-            if (feature.properties.type_online === "sos") {
-              var content =
-                "<table class='table table-striped table-bordered table-condensed'>" +
-                "<tr><th>Тип</th><td> SOS | НУЖНА ПОМОЩЬ</td></tr>" +
-                "<tr><th>Время</th><td>" +
-                new Date(Date.parse(feature.properties.TIME)).toTimeString(
-                  "ru"
-                ) +
-                "</td></tr>" +
-                "<tr><th>Проблема</th><td>" +
-                feature.properties.NAME +
-                "</td></tr>" +
-                "<tr><th>Сообщение</th><td>" +
-                feature.properties.opisanie +
-                "</td></tr>" +
-                "<tr><th>Об авторе</th><td>" +
-                feature.properties.ABOUT_USER +
-                "</td></tr>" +
-                "<table><div id='" +
-                process.env.CITY +
-                "_live_" +
-                feature.social +
-                feature.id +
-                "_" +
-                feature.properties.EPOCH +
-                "' class='hiper'> </div>";
-            } else {
-              var content =
-                "<table class='table table-striped table-bordered table-condensed'>" +
-                "<tr><th>Тип</th><td>" +
-                feature.properties.type_online +
-                "</td></tr>" +
-                "<tr><th>Время</th><td>" +
-                new Date(Date.parse(feature.properties.TIME)).toTimeString(
-                  "ru"
-                ) +
-                "</td></tr>" +
-                "<tr><th>Имя</th><td>" +
-                feature.properties.NAME +
-                "</td></tr>" +
-                "<tr><th>Район</th><td>" +
-                feature.properties.region_now +
-                "</td></tr>" +
-                "<tr><th>Место катания</th><td>" +
-                feature.properties.now_place +
-                "</td></tr>" +
-                "<tr><th>Сообщение</th><td>" +
-                feature.properties.opisanie +
-                "</td></tr>" +
-                "<tr><th>План</th><td>" +
-                "Планирую кататься в течении " +
-                feature.properties.NOW_TIME +
-                " час(а)(ов)</td></tr>" +
-                "<tr><th>Об авторе</th><td>" +
-                feature.properties.ABOUT_USER +
-                "</td></tr>" +
-                "<table><div id='" +
-                process.env.CITY +
-                "_live_" +
-                feature.social +
-                feature.id +
-                "_" +
-                feature.properties.EPOCH +
-                "' class='hiper'> </div>";
-            }
-            layer.on({
-              click: function(e) {
-                // $("#feature-title").html(feature.properties.NAME);
-                // $("#feature-info").html(content);
-                // $("#featureModal").modal("show");
-                highlight
-                  .clearLayers()
-                  .addLayer(
-                    L.circleMarker(
-                      [
-                        feature.geometry.coordinates[1],
-                        feature.geometry.coordinates[0]
-                      ],
-                      highlightStyle
-                    )
-                  );
-                var _hcplive = {};
-                _hcplive.widget_id = process.env.widget_id;
-                _hcplive.xid =
-                  process.env.CITY +
-                  "_live_" +
-                  feature.social +
-                  feature.id +
-                  "_" +
-                  feature.properties.EPOCH;
-                _hcplive.hc_disable = 1;
-                _hcplive.append =
-                  "#" +
-                  process.env.CITY +
-                  "_live_" +
-                  feature.social +
-                  feature.id +
-                  "_" +
-                  feature.properties.EPOCH;
-                _hcplive.callback = function(app, init) {
-                  app.on("siteAuth", function(packet) {
-                    console.log("event site auth =" + packet);
+      var this_vue = this;     
+          return L.geoJson(geoJsonData, {
+              pointToLayer: function(feature, latlng) {
+                console.log(feature.properties.item.user.id);
+              
+                  return L.marker(latlng, {
+                    icon: L.icon({
+                      iconUrl: onlineSvg,
+                      iconSize: [24, 28],
+                      iconAnchor: [12, 28],
+                      popupAnchor: [0, -25]
+                    }),
+                    title: feature.properties.item.type,
+                    riseOnHover: true,
+                    pane: this_vue.$refs.map.mapObject.createPane('pane_' + feature.properties.item.type + '_'+ feature.properties.item.user.id)
                   });
-                  app.on("streamMessage", function(packet) {
-                    console.log(
-                      "event streamMessage =" + JSON.stringify(packet)
-                    );
+              },
+              onEachFeature: function(feature, layer) {
+                if (feature.properties) {
+                  layer.on({
+                    click: function(e) {
+                      highlight
+                        .clearLayers()
+                        .addLayer(
+                          L.circleMarker(
+                            [
+                              feature.geometry.coordinates[1],
+                              feature.geometry.coordinates[0]
+                            ],
+                            highlightStyle
+                          )
+                        );
+
+                    }
                   });
-                  app.on("streamTopic", function(packet) {
-                    console.log("event streamTopic =" + JSON.stringify(packet));
+                  layer.feature.properties.item.map_id = L.stamp(layer);
+                  // this_vue.feedSet(layer.feature.properties.item);
+                  this_vue.timelineSet({
+                    id: layer.feature.properties.item.type + '_' + layer.feature.properties.item.tst.time_stamp,
+                    map_id: L.stamp(layer),
+                    group: layer.feature.properties.item.type,
+                    start: layer.feature.properties.item.tst.create,
+                    content: layer.feature.properties.item.msg,
+                    db: layer.feature.properties.item
+                    });
+                  this_vue.setSearch({
+                    name: layer.feature.properties.item.type,
+                    address: layer.feature.properties.item.msg,
+                    source: "Online",
+                    id: L.stamp(layer),
+                    lat: layer.feature.geometry.coordinates[1],
+                    lng: layer.feature.geometry.coordinates[0]
                   });
-                  app.on("streamLike", function(packet) {
-                    console.log("event streamLike =" + JSON.stringify(packet));
-                  });
-                };
-                HC.widget("Stream", _hcplive, "add");
+                }
               }
             });
-
-            if (layer.feature.properties.type_online === "sos") {
-              // $("#feature-list tbody").append(
-              //   '<tr class="feature-row" id="' +
-              //     L.stamp(layer) +
-              //     '" lat="' +
-              //     layer.getLatLng().lat +
-              //     '" lng="' +
-              //     layer.getLatLng().lng +
-              //     '"><td style="vertical-align: middle;"><img width="16" height="18" src="assets/img/sos.svg"></td><td class="feature-name" style="color: red;">' +
-              //     layer.feature.properties.NAME +
-              //     '</td><td style="vertical-align: middle;"><i class="fa fa-chevron-right pull-right"></i></td></tr>'
-              // );
-
-              var content_update =
-                '<img id="' +
-                L.stamp(layer) +
-                '" lat="' +
-                layer.getLatLng().lat +
-                '" lng="' +
-                layer.getLatLng().lng +
-                '" width="16" height="18" src="assets/img/sos.svg"><span id="' +
-                L.stamp(layer) +
-                '" lat="' +
-                layer.getLatLng().lat +
-                '" lng="' +
-                layer.getLatLng().lng +
-                '">' +
-                layer.feature.properties.NAME +
-                "</span>";
-              console.log(content_update);
-              items.update(
-                {
-                  id: layer.feature.id_items,
-                  className: "red",
-                  content: content_update
-                },
-                function(call) {
-                  console.log(call);
-                }
-              );
-            } else {
-              // $("#feature-list tbody").append(
-              //   '<tr class="feature-row" id="' +
-              //     L.stamp(layer) +
-              //     '" lat="' +
-              //     layer.getLatLng().lat +
-              //     '" lng="' +
-              //     layer.getLatLng().lng +
-              //     '"><td style="vertical-align: middle;"><img width="16" height="18" src="assets/img/online.svg"></td><td class="feature-name">' +
-              //     layer.feature.properties.NAME +
-              //     '</td><td style="vertical-align: middle;"><i class="fa fa-chevron-right pull-right"></i></td></tr>'
-              // );
-
-              var content_update =
-                '<img id="' +
-                L.stamp(layer) +
-                '" lat="' +
-                layer.getLatLng().lat +
-                '" lng="' +
-                layer.getLatLng().lng +
-                '" width="16" height="18" src="assets/img/online.svg"><span id="' +
-                L.stamp(layer) +
-                '" lat="' +
-                layer.getLatLng().lat +
-                '" lng="' +
-                layer.getLatLng().lng +
-                '">' +
-                layer.feature.properties.NAME +
-                "</span>";
-              console.log(content_update);
-              items.update(
-                {
-                  id: layer.feature.id_items,
-                  content: content_update
-                },
-                function(call) {
-                  console.log(call);
-                }
-              );
-            }
-
-            this_vue.setSearch({
-              name: layer.feature.properties.NAME,
-              address: layer.feature.properties.ADDRESS1,
-              source: "Online",
-              id: L.stamp(layer),
-              lat: layer.feature.geometry.coordinates[1],
-              lng: layer.feature.geometry.coordinates[0]
-            });
-          }
-        }
-      });
     },
     eventBike(geoJsonData) {
       var this_vue = this;
@@ -1226,7 +1157,7 @@ export default {
         pointToLayer: function(feature, latlng) {
           return L.marker(latlng, {
             icon: L.icon({
-              iconUrl: "../../src/assets/img/event.svg",
+              iconUrl: eventSvg,
               iconSize: [24, 28],
               iconAnchor: [12, 28],
               popupAnchor: [0, -25]
@@ -1409,6 +1340,7 @@ export default {
         interactive: false
       });
     },
+    
     transition(animation, name) {
       //this.PopupPage.name = name
       //this.PopupPage.name = name
@@ -1428,22 +1360,22 @@ export default {
       });
     },
     overlayadd(e) {
-      console.log(/[а-яА-Я]+ [а-яА-Я]+|[а-яА-Я]+/g.exec(e.name)[0]);
-      switch (/[а-яА-Я]+ [а-яА-Я]+|[а-яА-Я]+/g.exec(e.name)[0]) {
-        case "Магазины":
+      switch (e.layer) {
+        case this.shopLayer:
           this.addClusterLayer(this.shop_map);
           break;
-        case "Мастерские":
+        case this.masterLayer:
           this.addClusterLayer(this.master_map);
           break;
-        case "Парковки":
+        case this.parkLayer:
           this.addClusterLayer(this.park_map);
           break;
-        case "Встречи":
+        case this.eventBikeLayer:
           this.addClusterLayer(this.eventBike_map);
           break;
-        case "Онлайн":
+        case this.onlineBikeLayer:
           this.addClusterLayer(this.onlineBike_map);
+          this.timelineVisibleGroup({visible: true, type: 'now'});          
           break;
         // case "eventbike":
         //   this.addClusterLayer(this.shop_map)
@@ -1456,22 +1388,22 @@ export default {
       }
     },
     overlayremove(e) {
-      console.log(/[а-яА-Я]+ [а-яА-Я]+|[а-яА-Я]+/g.exec(e.name)[0]);
-      switch (/[а-яА-Я]+ [а-яА-Я]+|[а-яА-Я]+/g.exec(e.name)[0]) {
-        case "Магазины":
+      switch (e.layer) {
+        case this.shopLayer:
           this.removeLayer(this.shop_map);
           break;
-        case "Мастерские":
+        case this.masterLayer:
           this.removeLayer(this.master_map);
           break;
-        case "Парковки":
+        case this.parkLayer:
           this.removeLayer(this.park_map);
           break;
-        case "Встречи":
+        case this.eventBikeLayer:
           this.removeLayer(this.eventBike_map);
           break;
-        case "Онлайн":
+        case this.onlineBikeLayer:
           this.removeLayer(this.onlineBike_map);
+          this.timelineVisibleGroup({visible: false, type: 'now'});
           break;
         // case "eventbike":
         //   state.eventbikeSearch.push(Search)

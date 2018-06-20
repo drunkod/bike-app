@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import time2line from "./partials/timeline.vue";
+import time2line from "./timeline.vue";
 
 //в таббар основное >>>>>>>>>>>>>
 import AppTabbar from './AppTabbar.vue';

@@ -3,7 +3,7 @@
 
  <div>
    <!-- post.hashtags.user ||  -->
-    <v-ons-card v-for="(post, key) of posts"
+    <v-ons-card v-for="(post, key) of feed"
     :key="'1' + key">
       <v-ons-row>
           <div class="post-type left" vertical-align="center" v-if="post.type === 'user'">{{ post.hashtags.bike.temp_name }}</div>
@@ -120,7 +120,7 @@ export default {
   computed: {
     
     ...mapGetters({
-      posts: "db/posts"
+      feed: "feed/feed_all"
     })
   },
   methods: {

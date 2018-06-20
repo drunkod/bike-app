@@ -1,5 +1,6 @@
 // import axios from 'axios';
 import {firebaseMutations, firebaseAction} from 'vuexfire';
+import { DataSet } from 'vue2vis';
 
 export default {
   mutations: {
@@ -256,6 +257,16 @@ export default {
       strict: true,
       namespaced: true,
       state: {
+        geoJson: {
+          now: {},
+          users: {},
+          event: {},
+          report: {},
+          sos: {},
+          market: {},
+          question: {}
+        },
+        clearLayer: '',
         bounds: "",
         select_borough: "",
         click_layer_id: "",
@@ -271,6 +282,37 @@ export default {
         }
       },
       mutations: {
+        clearLayer(state, type) {
+          state.clearLayer = type
+        },
+        setGeoJson(state, geojson) {
+          switch (geojson.type_post) {
+            case 'now':
+              state.geoJson.now = geojson;
+              break;
+            case 'users':
+              state.geoJson.users = geojson;
+              break;
+            case 'event':
+              state.geoJson.event = geojson;
+              break;
+            case 'report':
+              state.geoJson.report = geojson;
+              break;
+            case 'sos':
+              state.geoJson.sos = geojson;
+              break;
+            case 'market':
+              state.geoJson.market = geojson;
+              break;
+            case 'question':
+              state.geoJson.question = geojson;
+              break;
+            default:
+              break;
+          }
+          
+        },
         createMap(state, bounds) {
           state.bounds = bounds;
         },
@@ -371,74 +413,10 @@ export default {
         question: []
       },
       getters: {
-        geojson: state => name => {
-          const geoJsonFunc = function(item) {
-            return {
-              "type": "Feature",
-              "properties": {
-                "item": item
-              },
-              "geometry": {
-                "type": "Point",
-                "coordinates": [item.geo.long, item.geo.lat]
-              }
-            }
-          };
-          switch (name) {
-            case "now":
-              return {
-                "type": "FeatureCollection",
-                "features": state.now.map(geoJsonFunc)
-            }
-            case "users":
-            return {
-              "type": "FeatureCollection",
-              "features": state.users.map(geoJsonFunc)
-            }
-            case "event":
-            return {
-              "type": "FeatureCollection",
-              "features": state.event.map(geoJsonFunc)
-            }
-            case "report":
-            return {
-              "type": "FeatureCollection",
-              "features": state.report.map(geoJsonFunc)
-            }
-            case "market":
-            return {
-              "type": "FeatureCollection",
-              "features": state.market.map(geoJsonFunc)
-            }
-            case "question":
-            return {
-              "type": "FeatureCollection",
-              "features": state.question.map(geoJsonFunc)
-            }
-            default:
-              console.log("нет такого geojsonа");
-          }
-        },
-        timeline_items: (state, getters) => {
-          let n = 0;
-          const timeLineFunc = function(item) {
-            
-            return {
-              id: n++,
-              group: 0,
-              type_post: item.type,
-              start: item.tst.create,
-              content: item.msg
-            }
-          };
-
-            return getters.posts.map(timeLineFunc)
-
-        },
-        posts: state => [...state.now, ...state.users,
+        db_all: state => [...state.now, ...state.users,
            ...state.event, ...state.report, ...state.sos,
             ...state.market,...state.question],
-        posts_now: state => [...state.now]
+        db_now: state => [...state.now]
          },
       actions: {
         setNowRef: firebaseAction(({
@@ -482,115 +460,267 @@ export default {
       strict: true,
       namespaced: true,
       state: {
-        items: []
+        groups: [{
+            id: 'now',
+            visible: true,
+            content: ''
+        }],
+        now: [{
+          id: 0,
+          group: 'now',
+          start: new Date(),
+          content: 'Item 0'
+        },
+        {
+          id: 1,
+          group: 'now',
+          start: new Date(),
+          content: 'Item 1'
+        }],
+        users: [],
+        event: [],
+        report: [],
+        sos: [],
+        market: [],
+        question: [],
+        visible: {
+          now: [],
+          users: [],
+          event: [],
+          report: [],
+          sos: [],
+          market: [],
+          question: []
+        },
+        invisible: {
+          now: [],
+          users: [],
+          event: [],
+          report: [],
+          sos: [],
+          market: [],
+          question: []
+        }
       },
       getters: {
-        geojson: state => name => {
-          const geoJsonFunc = function(item) {
-            return {
-              "type": "Feature",
-              "properties": {
-                "item": item
-              },
-              "geometry": {
-                "type": "Point",
-                "coordinates": [item.geo.long, item.geo.lat]
-              }
+        items: state => {
+          return [...state.now]}
+         },
+      mutations: {
+           visible_group (state, payload) {
+            switch (payload.type) {
+              case 'now':
+                state.groups.splice(0, 1, { id: payload.type, visible: payload.visible });
+                break;
+              case 'users':
+                state.users = payload;
+                break;
+              case 'event':
+                state.event = payload;
+                break;
+              case 'report':
+                state.report = payload;
+                break;
+              case 'sos':
+                state.sos = payload;
+                break;
+              case 'market':
+                state.market = payload;
+                break;
+              case 'question':
+                state.question = payload;
+                break;
+              default:
+                break;
             }
-          };
-          switch (name) {
-            case "now":
-              return {
-                "type": "FeatureCollection",
-                "features": state.now.map(geoJsonFunc)
+
+            },
+           set(state, payload) {
+
+             switch (payload.group) {
+               case 'now':
+                 state.now.push(payload);
+                 break;
+               case 'users':
+                 state.users.push(payload);
+                 break;
+               case 'event':
+                 state.event.push(payload);
+                 break;
+               case 'report':
+                 state.report.push(payload);
+                 break;
+               case 'sos':
+                 state.sos.push(payload);
+                 break;
+               case 'market':
+                 state.market.push(payload);
+                 break;
+               case 'question':
+                 state.question.push(payload);
+                 break;
+               default:
+                 break;
+             }
+
+           },
+           set_visible(state, payload) {
+            if(payload[0]){
+             switch (payload[0].type) {
+               case 'now':
+                 state.visible.now= payload;
+                 break;
+               case 'users':
+                 state.visible.users= payload;
+                 break;
+               case 'event':
+                 state.visible.event= payload;
+                 break;
+               case 'report':
+                 state.visible.report= payload;
+                 break;
+               case 'sos':
+                 state.visible.sos= payload;
+                 break;
+               case 'market':
+                 state.visible.market= payload;
+                 break;
+               case 'question':
+                 state.visible.question= payload;
+                 break;
+               default:
+                 break;
+             }}
+             else{
+               return
+             }
+
+           },
+           set_invisible(state, payload) {
+            if(payload[0]){
+             switch (payload[0].type) {
+               case 'now':
+                 state.invisible.now= payload;
+                 break;
+               case 'users':
+                 state.invisible.users= payload;
+                 break;
+               case 'event':
+                 state.invisible.event= payload;
+                 break;
+               case 'report':
+                 state.invisible.report= payload;
+                 break;
+               case 'sos':
+                 state.invisible.sos= payload;
+                 break;
+               case 'market':
+                 state.invisible.market= payload;
+                 break;
+               case 'question':
+                 state.invisible.question= payload;
+                 break;
+               default:
+                 break;
+             }}
+             else{
+               return
+             }
+
+           },
+           clear(state, payload) {
+
+            switch (payload) {
+              case 'now':
+                state.now = [];
+                break;
+              case 'users':
+                state.users = [];
+                break;
+              case 'event':
+                state.event = [];
+                break;
+              case 'report':
+                state.report= [];
+                break;
+              case 'sos':
+                state.sos= [];
+                break;
+              case 'market':
+                state.market= [];
+                break;
+              case 'question':
+                state.question= [];
+                break;
+              default:
+                break;
             }
-            case "users":
-            return {
-              "type": "FeatureCollection",
-              "features": state.users.map(geoJsonFunc)
+
+          },
+          clear_visible(state, payload) {
+
+            switch (payload) {
+              case 'now':
+                state.visible.now= [];
+                break;
+              case 'users':
+                state.visible.users= [];
+                break;
+              case 'event':
+                state.visible.event= [];
+                break;
+              case 'report':
+                state.visible.report= [];
+                break;
+              case 'sos':
+                state.visible.sos= [];
+                break;
+              case 'market':
+                state.visible.market= [];
+                break;
+              case 'question':
+                state.visible.question= [];
+                break;
+              default:
+                break;
             }
-            case "event":
-            return {
-              "type": "FeatureCollection",
-              "features": state.event.map(geoJsonFunc)
-            }
-            case "report":
-            return {
-              "type": "FeatureCollection",
-              "features": state.report.map(geoJsonFunc)
-            }
-            case "market":
-            return {
-              "type": "FeatureCollection",
-              "features": state.market.map(geoJsonFunc)
-            }
-            case "question":
-            return {
-              "type": "FeatureCollection",
-              "features": state.question.map(geoJsonFunc)
-            }
+
+          },
+          clear_invisible(state, payload) {
+
+          switch (payload) {
+            case 'now':
+              state.invisible.now= [];
+              break;
+            case 'users':
+              state.invisible.users= [];
+              break;
+            case 'event':
+              state.invisible.event= [];
+              break;
+            case 'report':
+              state.invisible.report= [];
+              break;
+            case 'sos':
+              state.invisible.sos= [];
+              break;
+            case 'market':
+              state.invisible.market= [];
+              break;
+            case 'question':
+              state.invisible.question= [];
+              break;
             default:
-              console.log("нет такого geojsonа");
+              break;
           }
-        },
-        timeline_items: (state, getters) => {
-          let n = 0;
-          const timeLineFunc = function(item) {
-            
-            return {
-              id: n++,
-              group: 0,
-              type_post: item.type,
-              start: item.tst.create,
-              content: item.msg
-            }
-          };
 
-            return getters.posts.map(timeLineFunc)
-
-        },
-        posts: state => [...state.now, ...state.users,
-           ...state.event, ...state.report, ...state.sos,
-            ...state.market,...state.question],
-        posts_now: state => [...state.now]
+        }
          },
       actions: {
-        setNowRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('now', ref)
-        }),
-        setUsersRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('users', ref)
-        }),
-        setEventRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('event', ref)
-        }),
-        setReportRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('report', ref)
-        }),
-        setSosRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('sos', ref)
-        }),
-        setMarketRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('market', ref)
-        }),
-        setQuestionRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('question', ref)
-        })
-      },
+           set ({commit}, payload){
+            commit('set', payload)
+           }
+         }
     },
     feed: {
       // VuexFire will check the type of the property to bind as an array or as
@@ -613,49 +743,64 @@ export default {
         feed_now: state => [...state.now]
          },
       mutations: {
-        setNow(state, payload) {
-          state.now.push(payload);
+        clear(state, type) {
+          switch (type) {
+            case 'now':
+            state.now = [];
+            break;
+            case 'users':
+            state.users = [];
+            break;
+            case 'event':
+            state.event = [];
+            break;
+            case 'report':
+            state.report = [];
+            break;
+            case 'sos':
+            state.sos = [];
+            break;
+            case 'market':
+            state.market = [];
+            break;
+            case 'question':
+            state.question = [];
+            break;
+            default:
+              break;
+          }
         },
-        setUsers(state, payload) {
-          state.users.push(payload);
-        },
-        setEvent(state, payload) {
-          state.event.push(payload);
-        },
-        setReport(state, payload) {
-          state.report.push(payload);
-        },
-        setSos(state, payload) {
-          state.sos.push(payload);
-        },
-        setMarket(state, payload) {
-          state.market.push(payload);
-        },
-        setQuestion(state, payload) {
-          state.question.push(payload);
+        set(state, payload) {
+          switch (payload.type) {
+            case 'now':
+              state.now= [];
+              break;
+            case 'users':
+              state.users= [];
+              break;
+            case 'event':
+              state.event= [];
+              break;
+            case 'report':
+              state.report= [];
+              break;
+            case 'sos':
+              state.sos= [];
+              break;
+            case 'market':
+              state.market= [];
+              break;
+            case 'question':
+              state.question= [];
+              break;
+            default:
+              break;
+          }
         }
       },
       actions: {
-        setNow ({commit}, payload){
-          commit('setNow', payload)
-        },
-        setUsers ({commit}, payload){
-          commit('setUsers', payload)
-        },
-        setEvent ({commit}, payload){
-          commit('setEvent', payload)
-        },
-        setReport ({commit}, payload){
-          commit('setReport', payload)
-        },
-        setSos ({commit}, payload){
-          commit('setSos', payload)
-        },
-        setMarket ({commit}, payload){
-          commit('setMarket', payload)
-        },
-        setQuestion ({commit}, payload){
-          commit('setQuestion', payload)
+        set ({commit}, payload){
+          commit('set', payload)
         }
       }
     }

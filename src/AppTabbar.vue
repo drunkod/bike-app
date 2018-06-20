@@ -63,7 +63,7 @@
 
 <script>
 import Map from './pages/Map.vue';
-import Home from './pages/Home.vue';
+import Feed from './pages/Feed.vue';
 import Forms from './pages/Forms.vue';
 import Animations from './pages/Animations.vue';
 import Chat from './pages/Chat.vue';
@@ -97,9 +97,9 @@ export default {
           top: -55 // Toolbar + Tabbar heights
         },
         {
-          label: 'Home',
+          label: 'Feed',
           icon: this.md ? null : 'ion-home',
-          page: Home,
+          page: Feed,
           theme: red
         },
         {

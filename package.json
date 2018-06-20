@@ -22,7 +22,6 @@
     "onsenui": "~2.10.1",
     "vue": "^2.5.3",
     "vue-fuse": "^1.4.0",
-    "vue-moment": "^4.0.0-0",
     "vue-multiselect": "^2.0.8",
     "vue-onsenui": "~2.4.0",
     "vue2-leaflet": "0.0.58",

@@ -121,7 +121,7 @@ export default {
       ],
       access: [
         {
-          title: 'Home',
+          title: 'Feed',
           icon: 'ion-home, material:md-home'
         },
         {

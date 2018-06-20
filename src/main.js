@@ -29,6 +29,7 @@ import '../node_modules/vue2vis/dist/vue2vis.css';
 import '../node_modules/leaflet/dist/leaflet.css';
 import '../node_modules/leaflet-fullscreen/dist/leaflet.fullscreen.css';
 import '../src/assets/js/leaflet.groupedlayercontrol.js'; // Onsen UI basic CSS
+import '../src/assets/js/moment-ru.js';
 import '../src/assets/css/leaflet.groupedlayercontrol.css';
 Vue.use(Vuex);
 Vue.use(VueOnsen);
