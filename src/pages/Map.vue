@@ -39,7 +39,8 @@ import sosSvg from "../../src/assets/img/sos.svg"
 import onlineSvg from "../../src/assets/img/online.svg"
 import eventSvg from "../../src/assets/img/event.svg"
 
-import markerClusterGroup from "leaflet.markercluster";
+import "leaflet.markercluster";
+import "leaflet.markercluster.layersupport";
 import {
   mapActions,
    mapState,
@@ -191,11 +192,40 @@ export default {
         spiderfyOnMaxZoom: true,
         showCoverageOnHover: false,
         zoomToBoundsOnClick: true,
-        disableClusteringAtZoom: 16
+        disableClusteringAtZoom: 16,
+        iconCreateFunction: this.createIconCluster
       }
     };
   },
   watch: {
+    invisible_items: function() {
+      console.log("change_invisible_items");
+      var this_vue = this;  
+        this.invisible_items.forEach(item => {
+          this_vue.$refs.map.mapObject.getPane('pane_' + item.type + 
+        '_'+ item.tst.time_stamp).style.display = 'none';
+        this_vue.markers.removeLayer(this_vue.markers._layers[item.map_id])
+
+        });
+    },
+    visible_items: function() {
+      console.log("change_visible_items");
+      var this_vue = this;
+      this.visible_items.forEach(item => {
+          this_vue.$refs.map.mapObject.getPane('pane_' + item.type + 
+        '_'+ item.tst.time_stamp).style.display = '';
+          
+          switch (item.type) {
+          case 'now':
+            this_vue.markers.addLayer(this_vue.onlineBike_map._layers[item.map_id])
+            break;
+         
+          default:
+            break;
+        }
+        });
+
+    },
     geojson_now: function() {
       console.log("change_geojson_now");
         
@@ -283,9 +313,10 @@ export default {
       selected_geojson_now: state => state.map.SelectedGeoJson.now, 
       }),
     ...mapGetters({
-      db_now: "db/db_now",
-
-    }),
+      db_now: "db/db_now", 
+      invisible_items: "timeline/invisible_items",
+      visible_items: "timeline/visible_items",
+      }),
     click_layer_id: function() {
       return this.$store.state.map.click_layer_id;
     },
@@ -316,6 +347,34 @@ export default {
       {
       timelineSet: "timeline/set"
     }),
+    createIconCluster (cluster) {
+        var markers = cluster.getAllChildMarkers();
+        var icon;
+				var n = 0;
+				for (var i = 0; i < markers.length; i++) {
+          n += markers[i].number;
+          console.log(n);
+          
+          switch (markers[i].options.alt) {
+            case 'now':
+              icon = this.markers._defaultIconCreateFunction(cluster);
+              icon.options.className += ' now-group';
+              
+              break;
+          
+            default:
+              break;
+          }
+        }
+        return icon;
+        // return L.divIcon({ html: '<b>' + cluster.getChildCount() + '</b>',
+        //  className: 'marker-cluster' + c, iconSize: L.point(40, 40) });
+			},
+    createPane(feature){
+      return this.$refs.map.mapObject.createPane(
+        'pane_' + feature.properties.item.type + 
+        '_'+ feature.properties.item.tst.time_stamp)
+    },
     geoJson_fromDb(type) {
           
           const geoJsonFunc = function(item) {
@@ -399,7 +458,7 @@ export default {
       axios.get(routeGeojson).then(response => {
         this.route_map.addData(response.data);
       });
-      this.markers = new L.MarkerClusterGroup(this.clusterOptions);
+      this.markers = new L.markerClusterGroup.layerSupport(this.clusterOptions);
       this.shopLayer = L.geoJson(null);
       this.shop_map = this.shop(null);
       axios.get(shopGeojson).then(response => {
@@ -1107,8 +1166,9 @@ export default {
                       popupAnchor: [0, -25]
                     }),
                     title: feature.properties.item.type,
+                    alt: feature.properties.item.type,
                     riseOnHover: true,
-                    pane: this_vue.$refs.map.mapObject.createPane('pane_' + feature.properties.item.type + '_'+ feature.properties.item.user.id)
+                    pane: this_vue.createPane(feature)
                   });
               },
               onEachFeature: function(feature, layer) {

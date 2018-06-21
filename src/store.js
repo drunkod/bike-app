@@ -504,8 +504,18 @@ export default {
       },
       getters: {
         items: state => {
-          return [...state.now]}
-         },
+          return [...state.now]},
+        invisible_items: state => {
+          return [...state.invisible.now, ...state.invisible.users, 
+            ...state.invisible.event, ...state.invisible.report,
+            ...state.invisible.sos, ...state.invisible.market,
+            ...state.invisible.question,]},
+        visible_items: state => {
+          return [...state.visible.now, ...state.visible.users, 
+            ...state.visible.event, ...state.visible.report,
+            ...state.visible.sos, ...state.visible.market,
+            ...state.visible.question,]},
+      },
       mutations: {
            visible_group (state, payload) {
             switch (payload.type) {

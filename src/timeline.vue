@@ -1,5 +1,5 @@
 <template>
-<div class="panelvis">
+<div class="panelvis" id="panelvis">
     <timeline ref="timeline"
     :items="items"
     :groups="groups"
@@ -116,12 +116,12 @@ export default {
         timelineStage(type){
             this.clear_visible(type);
             this.set_visible(this.$refs.timeline.visData.items.get(this.getVisibleItems(), 
-                    { filter: item => item.type_post == type }).map(item => {
+                    { filter: item => item.group == type }).map(item => {
                        return item.db
                     }));
             this.clear_invisible(type);
             this.set_invisible(this.$refs.timeline.visData.items.get(this.diff(this.getVisibleItems(), this.$refs.timeline.visData.items.getIds()), 
-                    { filter: item => item.type_post == type }).map(item => {
+                    { filter: item => item.group == type }).map(item => {
                        return item.db
                     }));
         },
