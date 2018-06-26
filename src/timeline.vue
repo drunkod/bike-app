@@ -4,7 +4,10 @@
     :items="items"
     :groups="groups"
     :options="options"
-    :events="['rangechanged']"
+    :events="['click', 'select', 'items-add', 'rangechanged']"
+    
+    @select="onSelected($event)"
+    @items-add="onItemsAdd"
     @rangechanged="VisibleItemsAddToMap">
     </timeline>
     </div>
@@ -52,75 +55,70 @@ export default {
     })
     },
     watch: {
-        items_now: function() {
+        selected_items: function() {
             // this.items.update(this.items_now)
+            console.log('change selected_items');
+            this.select(this.selected_items);
+        },
+    //    items_now: function() {
+    //         // this.items.update(this.items_now)
+    //         console.log('change watcher items_now' + JSON.stringify(this.items_now));
+    //         console.log('change watcher this.items' + JSON.stringify(this.items));
+    //         console.log('change watcher visData.items.getIds' + JSON.stringify(this.$refs.timeline.visData.items.getIds()));
             
-            this.timelineStage('now');
-        }
+    //         this.timelineStage('now');
+    //     }
     },
     computed: {
         ...mapState({
         groups: state => state.timeline.groups,
         items_now: state => state.timeline.now,
         // items_event: state => state.timeline.event,
-        // items_report: state => state.timeline.report, 
+        // items_report: state => state.timeline.report,
+        selected_items: state => state.timeline.selected_items, 
         }),
     ...mapGetters({
-        items_all: "timeline/items",
+        items: "timeline/items",
         db_now: "db/db_now",
               }),
-        items: function() {
-            return this.items_all
-        }
+        // items: function() {
+        //     return this.items_all
+        // }
     },
     methods: {
         ...mapMutations({
         set_visible: "timeline/set_visible",
         set_invisible: "timeline/set_invisible",
         clear_visible: "timeline/clear_visible",
-        clear_invisible: "timeline/clear_invisible"    
+        clear_invisible: "timeline/clear_invisible",
+        set_clicked_db: "map/set_clicked_db",
+        setSelectOnTimeline: "timeline/set_selected_items",     
         }),
-    //     updTimeline(payload){
-    //          switch (payload[0].type_post) {
-    //            case 'now':
-    //              this.$refs.timeline.visData.items.update(payload)
-    //              break;
-    //            case 'users':
-    //              state.users = payload;
-    //              break;
-    //            case 'event':
-    //              state.event = payload;
-    //              break;
-    //            case 'report':
-    //              state.report = payload;
-    //              break;
-    //            case 'sos':
-    //              state.sos = payload;
-    //              break;
-    //            case 'market':
-    //              state.market = payload;
-    //              break;
-    //            case 'question':
-    //              state.question = payload;
-    //              break;
-    //            default:
-    //              break;
-    // }
-    // },
+        select(payload){
+            this.$refs.timeline.setSelection([]);
+            this.$refs.timeline.setSelection(payload,[{focus: true}]);	
+        },
         now(){
             return moment().minutes(0).seconds(0).milliseconds(0);
         },
         getVisibleItems(){
             return this.$refs.timeline.getVisibleItems();
         },
+        getAllItems(){
+            return this.$refs.timeline.visData.items.getIds();
+        },
+
         timelineStage(type){
+            
             this.clear_visible(type);
+            console.log("set_visible" + JSON.stringify(this.$refs.timeline.visData.items.get(this.getVisibleItems())));
             this.set_visible(this.$refs.timeline.visData.items.get(this.getVisibleItems(), 
                     { filter: item => item.group == type }).map(item => {
                        return item.db
                     }));
             this.clear_invisible(type);
-            this.set_invisible(this.$refs.timeline.visData.items.get(this.diff(this.getVisibleItems(), this.$refs.timeline.visData.items.getIds()), 
+            
+            this.set_invisible(this.$refs.timeline.visData.items.get(this.diff(this.getVisibleItems(), this.getAllItems()), 
                     { filter: item => item.group == type }).map(item => {
                        return item.db
                     }));
@@ -152,16 +150,34 @@ export default {
 
             
             
-                if(this.items[0]){
+                // if(this.items[0]){
                 
-                this.timelineStage('now')};
+                this.timelineStage('now')
+                // };
                 // this.setGeoJson(this.timelineStage('event'))
             
 
 
 
-        }
-
+        },
+        onItemsAdd(){
+           console.log("onItemsAdd" + JSON.stringify(this.getVisibleItems())); 
+           this.timelineStage('now');
+        },
+        onSelected(e){
+           console.log("onSelected" + JSON.stringify(e.items[0])); 
+           if (e.items[0]) {
+                this.set_clicked_db(this.$refs.timeline.visData.items.get(e.items[0]).db);
+           }else {
+                this.setSelectOnTimeline([]);
+                }
+        },
+        // onClick(e){
+        //    console.log("onClick" + JSON.stringify(e.items[0])); 
+        //    if (e.items[0]) {
+        //         this.set_clicked_db(this.$refs.timeline.visData.items.get(e.items[0]).db);
+        //    }
+        // }     
     }
 };
 </script>

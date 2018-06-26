@@ -269,7 +269,7 @@ export default {
         clearLayer: '',
         bounds: "",
         select_borough: "",
-        click_layer_id: "",
+        clicked_db: {},
         actionSheetInfo: {
           title: "",
           adress: "",
@@ -334,6 +334,10 @@ export default {
             animation: "default",
             visible: true
           };
+        },
+        set_clicked_db(state, payload) {
+          state.clicked_db = [];
+          state.clicked_db = payload; 
         }
       }
     },
@@ -460,23 +464,13 @@ export default {
       strict: true,
       namespaced: true,
       state: {
+        selected_items: [],
         groups: [{
             id: 'now',
             visible: true,
             content: ''
         }],
-        now: [{
-          id: 0,
-          group: 'now',
-          start: new Date(),
-          content: 'Item 0'
-        },
-        {
-          id: 1,
-          group: 'now',
-          start: new Date(),
-          content: 'Item 1'
-        }],
+        now: [],
         users: [],
         event: [],
         report: [],
@@ -517,10 +511,13 @@ export default {
             ...state.visible.question,]},
       },
       mutations: {
+           set_selected_items (state, payload) {
+              state.selected_items = payload;
+           },
            visible_group (state, payload) {
             switch (payload.type) {
               case 'now':
-                state.groups.splice(0, 1, { id: payload.type, visible: payload.visible });
+                state.groups.splice(0, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               case 'users':
                 state.users = payload;

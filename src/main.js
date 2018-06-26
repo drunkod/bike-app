@@ -1,3 +1,13 @@
+import 'onsenui/css/onsenui.css'; // Onsen UI basic CSS
+// import 'onsenui/css/onsen-css-components.css'; // Default Onsen UI CSS components
+import './onsen-css-components.css'; // Onsen UI CSS components source for custom themes (requires cssnext)
+
+import '../node_modules/vue2vis/dist/vue2vis.css';
+import '../node_modules/leaflet/dist/leaflet.css';
+import '../node_modules/leaflet-fullscreen/dist/leaflet.fullscreen.css';
+// import '../src/assets/js/moment-ru.js';
+import '../src/assets/css/leaflet.groupedlayercontrol.css';
+
 import Vue from 'vue';
 import Vuex from 'vuex';
 import VueOnsen from 'vue-onsenui';
@@ -13,6 +23,7 @@ import firebase from 'firebase';
 import 'firebase/firestore';
 
 import Vuexfire from 'vuexfire';
+import '../src/assets/js/leaflet.groupedlayercontrol.js'; // Onsen UI basic CSS
 //import leafletfullscreen from '../node_modules/leaflet-fullscreen/dist/Leaflet.fullscreen.js';
 //import Vue2Leaflet from '../node_modules/vue2-leaflet/dist/vue2-leaflet.min.js';
 //import 'https://unpkg.com/leaflet@1.2.1/dist/leaflet.js';
@@ -21,16 +32,7 @@ import Vuexfire from 'vuexfire';
 
 //import '../src/assets/js/xd_connection.js'; // VK open api
 
-import 'onsenui/css/onsenui.css'; // Onsen UI basic CSS
-// import 'onsenui/css/onsen-css-components.css'; // Default Onsen UI CSS components
-import './onsen-css-components.css'; // Onsen UI CSS components source for custom themes (requires cssnext)
 
-import '../node_modules/vue2vis/dist/vue2vis.css';
-import '../node_modules/leaflet/dist/leaflet.css';
-import '../node_modules/leaflet-fullscreen/dist/leaflet.fullscreen.css';
-import '../src/assets/js/leaflet.groupedlayercontrol.js'; // Onsen UI basic CSS
-import '../src/assets/js/moment-ru.js';
-import '../src/assets/css/leaflet.groupedlayercontrol.css';
 Vue.use(Vuex);
 Vue.use(VueOnsen);
 Vue.use(Vue2Leaflet);
@@ -58,13 +60,19 @@ Vue.component('v-marker', Vue2Leaflet.Marker);
   firebase.initializeApp(config);
   const db = firebase.firestore();
 
-var bus = new Vue({
+new Vue({
   el: '#app',
   render: h => h(AppNavigator),
   store: new Vuex.Store(storejs),
   beforeCreate() {
     // Shortcut for MaterialDesign
     Vue.prototype.md = this.$ons.platform.isAndroid();
+
+        // Set iPhoneX flag based on URL
+        if (window.location.search.match(/iphonex/i)) {
+          document.documentElement.setAttribute('onsflag-iphonex-portrait', '');
+          document.documentElement.setAttribute('onsflag-iphonex-landscape', '');
+        }
      
         this.$store.dispatch('db/setNowRef', db.collection('now')).then(() => {
           this.$store.dispatch('db/setUsersRef', db.collection('users'));

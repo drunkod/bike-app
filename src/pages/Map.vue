@@ -3,7 +3,7 @@
     <div class="content">
     </div>
     <div id="map" style="height: 100%;">
-    <v-map ref="map" @l-overlayremove="overlayremove" @l-overlayadd="overlayadd" :zoom="zoom" :center="center" :min-zoom="minZoom" :max-zoom="maxZoom" :dragging=dragging :fullscreenControl=fullscreenControl :bounds=bounds>
+    <v-map ref="map" @l-click="onClick" @l-overlayremove="overlayremove" @l-overlayadd="overlayadd" :zoom="zoom" :center="center" :min-zoom="minZoom" :max-zoom="maxZoom" :dragging=dragging :fullscreenControl=fullscreenControl :bounds=bounds>
     <v-tilelayer :url="url" :attribution="attribution"></v-tilelayer>
 
     </v-map>
@@ -164,6 +164,13 @@ export default {
       osmb: null,
       osmhill: null,
       layerControl: null,
+      highlightStyle: {
+        stroke: false,
+        fillColor: "#00FFFF",
+        fillOpacity: 0.7,
+        radius: 10
+      },
+      highlight: null,
       boroughs_map: null,
       roadbike_map: null,
       easyroute_map: null,
@@ -198,8 +205,31 @@ export default {
     };
   },
   watch: {
+    selected_items: function() {
+      if(!this.selected_items[0]){
+        this.clearHighlight()
+      }
+    }, 
+    clicked_db: function() {
+      switch (this.clicked_db.type) {
+        case 'now':
+          if (!this.$refs.map.mapObject.hasLayer(this.onlineBikeLayer)) {
+            this.$refs.map.mapObject.addLayer(this.onlineBikeLayer)
+          }
+          this.$refs.map.mapObject.setView(
+            [this.clicked_db.geo.lat, this.clicked_db.geo.long], 17);
+          if (this.$refs.map.mapObject._layers[this.clicked_db.map_id]) {
+            this.$refs.map.mapObject._layers[this.clicked_db.map_id].fire('click');
+          }
+          break;
+      
+        default:
+          break;
+      }
+    },
     invisible_items: function() {
       console.log("change_invisible_items");
+      console.log(this.invisible_items);
       var this_vue = this;  
         this.invisible_items.forEach(item => {
           this_vue.$refs.map.mapObject.getPane('pane_' + item.type + 
@@ -210,6 +240,7 @@ export default {
     },
     visible_items: function() {
       console.log("change_visible_items");
+      console.log(this.visible_items);
       var this_vue = this;
       this.visible_items.forEach(item => {
           this_vue.$refs.map.mapObject.getPane('pane_' + item.type + 
@@ -311,6 +342,8 @@ export default {
       SelectedResult: state => state.search.SelectedResult,
       geojson_now: state => state.map.geoJson.now,
       selected_geojson_now: state => state.map.SelectedGeoJson.now, 
+      clicked_db: state => state.map.clicked_db,
+      selected_items: state => state.timeline.selected_items      
       }),
     ...mapGetters({
       db_now: "db/db_now", 
@@ -341,12 +374,23 @@ export default {
       setGeoJson:"map/setGeoJson",
       setSearch: "search/setSearch",
       timelineVisibleGroup: "timeline/visible_group",
-      clearTimeline: "timeline/clear",  
+      clearTimeline: "timeline/clear",
+      setSelectOnTimeline: "timeline/set_selected_items",  
       }),
     ...mapActions(
       {
       timelineSet: "timeline/set"
     }),
+    //Убираем подсветку маркера и itema
+    onClick(){
+      this.setSelectOnTimeline([]);
+    },
+    clearHighlight(){
+      this.highlight.clearLayers()
+    },
+    setHighlight(long, lat) {
+      this.highlight.clearLayers().addLayer(L.circleMarker([long, lat], this.highlightStyle))
+    },
     createIconCluster (cluster) {
         var markers = cluster.getAllChildMarkers();
         var icon;
@@ -435,12 +479,7 @@ export default {
 
       /* Подсветка под маркером */
       this.highlight = L.geoJson(null);
-      var highlightStyle = {
-        stroke: false,
-        fillColor: "#00FFFF",
-        fillOpacity: 0.7,
-        radius: 10
-      };
+
       this.boroughs_map = this.boroughs(null);
       axios.get(boroughsGeojson).then(response => {
         this.boroughs_map.addData(response.data);
@@ -491,6 +530,7 @@ export default {
       // });
       this.initMapLayers();
       this.addMapLayer(this.osm);
+      this.addMapLayer(this.highlight);
       this.addlayerControls();
     },
     addMap(geojson){
@@ -1175,17 +1215,14 @@ export default {
                 if (feature.properties) {
                   layer.on({
                     click: function(e) {
-                      highlight
-                        .clearLayers()
-                        .addLayer(
-                          L.circleMarker(
-                            [
-                              feature.geometry.coordinates[1],
-                              feature.geometry.coordinates[0]
-                            ],
-                            highlightStyle
-                          )
-                        );
+                        this_vue.setHighlight(feature.geometry.coordinates[1], feature.geometry.coordinates[0]);
+                        this_vue.setSelectOnTimeline([
+                          feature.properties.item.type + 
+                          '_'+ feature.properties.item.tst.time_stamp]);
+                        window.open(feature.properties.item.link.post, '_blank');
+                        
+
+
 
                     }
                   });
