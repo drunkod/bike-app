@@ -36,7 +36,7 @@ import shopSvg from "../../src/assets/img/shop.svg"
 import repairSvg from "../../src/assets/img/repair.svg"
 import parkSvg from "../../src/assets/img/park.svg"
 import sosSvg from "../../src/assets/img/sos.svg"
-import onlineSvg from "../../src/assets/img/online.svg"
+import onlineSvg from "../../src/assets/img/now.svg"
 import eventSvg from "../../src/assets/img/event.svg"
 
 import "leaflet.markercluster";
@@ -381,7 +381,34 @@ export default {
       {
       timelineSet: "timeline/set"
     }),
-    //Убираем подсветку маркера и itema
+    getContent(db){
+      return '<img id="'+ db.map_id +'" width="16" height="18" src="assets/img/' + db.type + '.svg">' + db.msg.substr(db.msg, 15) + '...'
+    },
+    getClassName(type){
+      switch (type) {
+               case 'now':
+                 return 'green';
+               case 'users':
+                 state.users.push(payload);
+                 break;
+               case 'event':
+                 state.event.push(payload);
+                 break;
+               case 'report':
+                 state.report.push(payload);
+                 break;
+               case 'sos':
+                 return 'red';
+               case 'market':
+                 state.market.push(payload);
+                 break;
+               case 'question':
+                 state.question.push(payload);
+                 break;      
+        default:
+          break;
+      }
+    },
     onClick(){
       this.setSelectOnTimeline([]);
     },
@@ -606,7 +633,7 @@ export default {
       };
       var groupedOverlays = {
         "На карте": {
-          "<img src='../../src/assets/img/online.svg' width='24' height='28'>&nbsp;Онлайн": this
+          "<img src='../../src/assets/img/now.svg' width='24' height='28'>&nbsp;Онлайн": this
             .onlineBikeLayer,
           "<img src='../../src/assets/img/event.svg' width='24' height='28'>&nbsp;Встречи": this
             .eventBikeLayer,
@@ -1229,11 +1256,13 @@ export default {
                   layer.feature.properties.item.map_id = L.stamp(layer);
                   // this_vue.feedSet(layer.feature.properties.item);
                   this_vue.timelineSet({
-                    id: layer.feature.properties.item.type + '_' + layer.feature.properties.item.tst.time_stamp,
+                    className: this_vue.getClassName(layer.feature.properties.item.type),
+                    id: layer.feature.properties.item.type + 
+                    '_' + layer.feature.properties.item.tst.time_stamp,
                     map_id: L.stamp(layer),
                     group: layer.feature.properties.item.type,
                     start: layer.feature.properties.item.tst.create,
-                    content: layer.feature.properties.item.msg,
+                    content: this_vue.getContent(layer.feature.properties.item),
                     db: layer.feature.properties.item
                     });
                   this_vue.setSearch({

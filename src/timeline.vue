@@ -1,7 +1,7 @@
 <template>
 <div class="panelvis" id="panelvis">
     <timeline ref="timeline"
-    :items="items"
+    :items="items" 
     :groups="groups"
     :options="options"
     :events="['click', 'select', 'items-add', 'rangechanged']"
@@ -183,7 +183,80 @@ export default {
 </script>
 
 <style>
-
+        .vis-item.green {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px rgb(77, 204, 66);
+            }
+            .vis-item.vis-dot.green {
+        border-color: rgb(77, 204, 66);
+            }
+            .vis-item.vis-line.green {
+            border-color: rgb(77, 204, 66);
+            }
+            .vis-item.vis-box.green {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.green {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            }
+            .vis-item.gray {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px #08e3ff;
+            }
+            .vis-item.vis-dot.gray {
+        border-color: #08e3ff;
+            }
+            .vis-item.vis-line.gray {
+            border-color: #08e3ff;
+            }
+            .vis-item.vis-box.gray {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.gray {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            }
+            
+            
+                .vis-item.red {
+            background-color: white;
+            border-color: white;
+            color: red;
+            font-family: monospace;
+            box-shadow: 0 0 8px red;
+            }
+            .vis-item.vis-dot.red {
+        border-color: red;
+            }
+            .vis-item.vis-line.red {
+            border-color: red;
+            }
+            .vis-item.vis-box.red {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.red {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            }
 
 
 </style>
