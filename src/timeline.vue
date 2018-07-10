@@ -66,7 +66,7 @@ export default {
     //         console.log('change watcher this.items' + JSON.stringify(this.items));
     //         console.log('change watcher visData.items.getIds' + JSON.stringify(this.$refs.timeline.visData.items.getIds()));
             
-    //         this.timelineStage('now');
+    //         this.timelineStage();
     //     }
     },
     computed: {
@@ -79,7 +79,6 @@ export default {
         }),
     ...mapGetters({
         items: "timeline/items",
-        db_now: "db/db_now",
               }),
         // items: function() {
         //     return this.items_all
@@ -108,20 +107,16 @@ export default {
             return this.$refs.timeline.visData.items.getIds();
         },
 
-        timelineStage(type){
+        timelineStage(){
             
-            this.clear_visible(type);
+            this.clear_visible();
             console.log("set_visible" + JSON.stringify(this.$refs.timeline.visData.items.get(this.getVisibleItems())));
-            this.set_visible(this.$refs.timeline.visData.items.get(this.getVisibleItems(), 
-                    { filter: item => item.group == type }).map(item => {
-                       return item.db
-                    }));
-            this.clear_invisible(type);
+            this.set_visible(this.$refs.timeline.visData.items.get(this.getVisibleItems())
+            .map(item => { return item.db }));
+            this.clear_invisible();
             
-            this.set_invisible(this.$refs.timeline.visData.items.get(this.diff(this.getVisibleItems(), this.getAllItems()), 
-                    { filter: item => item.group == type }).map(item => {
-                       return item.db
-                    }));
+            this.set_invisible(this.$refs.timeline.visData.items.get(this.diff(this.getVisibleItems(), this.getAllItems()))
+            .map(item => { return item.db }));
         },
         diff(a1, a2) {
 
@@ -152,7 +147,7 @@ export default {
             
                 // if(this.items[0]){
                 
-                this.timelineStage('now')
+                this.timelineStage()
                 // };
                 // this.setGeoJson(this.timelineStage('event'))
             
@@ -162,7 +157,7 @@ export default {
         },
         onItemsAdd(){
            console.log("onItemsAdd" + JSON.stringify(this.getVisibleItems())); 
-           this.timelineStage('now');
+           this.timelineStage();
         },
         onSelected(e){
            console.log("onSelected" + JSON.stringify(e.items[0])); 

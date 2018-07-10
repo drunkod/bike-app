@@ -77,30 +77,40 @@ export default {
           shop: [],
           master: [],
           park: [],
-          onlinebike: [],
-          eventbike: [],
           roadbike: [],
           easyroute: [],
-          route: []
+          route: [],
+          now: [],
+          event: [],
+          users: [],
+          report: [],
+          sos: [],
+          market: [],
+          question: []
         },
         result: {
           borough: [],
           shop: [],
           master: [],
           park: [],
-          onlinebike: [],
-          eventbike: [],
           roadbike: [],
           easyroute: [],
-          route: []
+          route: [],
+          now: [],
+          event: [],
+          users: [],
+          report: [],
+          sos: [],
+          market: [],
+          question: []
         },
         multiselect_options: {
           // borough: [],
           // shop: [],
           // master: [],
           // park: [],
-          // onlinebike: [],
-          // eventbike: [],
+          // now: [],
+          // event: [],
           // roadbike: [],
           // easyroute: [],
           later: []
@@ -124,18 +134,28 @@ export default {
               return state.result.master;
             case "park":
               return state.result.park;
-            case "onlinebike":
-              return state.result.onlinebike;
-            case "eventbike":
-              return state.result.eventbike;
             case "roadbike":
               return state.result.roadbike;
+            case "now":
+              return state.result.now;
+            case "event":
+              return state.result.event;
+            case "users":
+              return state.result.users;
+            case "report":
+              return state.result.report;
+            case "sos":
+              return state.result.sos;
+            case "market":
+              return state.result.market;
+            case "question":
+              return state.result.question;
             default:
-              console.log("нет такого поиска");
+              console.log("нет такого store.getResultByName");
           }
         },
         getMultiselectOptions: state => {
-          var arr = [];
+          // var arr = [];
           // if (this.multiselect_options.borough[0]) {
           //   arr.push({
           //     title: "Районы города",
@@ -160,7 +180,38 @@ export default {
             {
                 title: "Магазины",
                 options: state.search.shop
-              }]
+              },{
+              title: "Мастерские",
+              options: state.search.master
+            },
+            {
+                title: "Сейчас",
+                options: state.search.now
+              },{
+              title: "Встречи",
+              options: state.search.event
+            },
+            {
+                title: "Новые участники",
+                options: state.search.users
+              },{
+              title: "Фото отчеты",
+              options: state.search.report
+            },
+            {
+                title: "Взаимопомощь",
+                options: state.search.shop
+              },{
+              title: "Районы города",
+              options: state.search.sos
+            },
+            {
+                title: "Маркет",
+                options: state.search.market
+              },{
+              title: "Вопросы",
+              options: state.search.question
+            }]
         },
         getSearchByName: state => name => {
           switch (name) {
@@ -172,14 +223,24 @@ export default {
               return state.search.master;
             case "park":
               return state.search.park;
-            case "onlinebike":
-              return state.search.onlinebike;
-            case "eventbike":
-              return state.search.eventbike;
             case "roadbike":
               return state.search.roadbike;
+            case "now":
+              return state.search.now;
+            case "event":
+              return state.search.event;
+            case "users":
+              return state.search.users;
+            case "report":
+              return state.search.report;
+            case "sos":
+              return state.search.sos;
+            case "market":
+              return state.search.market;
+            case "question":
+              return state.search.question;
             default:
-              console.log("нет такого поиска");
+              console.log("нет такого store.getSearchByName");
           }
         }
       },
@@ -207,14 +268,29 @@ export default {
             case "park":
               state.search.park.push(Search);
               break;
-            case "onlinebike":
-              state.search.onlinebike.push(Search);
-              break;
-            case "eventbike":
-              state.search.eventbike.push(Search);
-              break;
             case "roadbike":
               state.search.roadbike.push(Search);
+              break;
+            case "now":
+              state.search.now.push(Search);
+              break;
+            case "event":
+              state.search.event.push(Search);
+              break;
+            case 'users':
+              state.search.users.push(Search);
+              break;
+            case 'report':
+              state.search.report.push(Search);
+              break;
+            case 'sos':
+              state.search.sos.push(Search);
+              break;
+            case 'market':
+              state.search.market.push(Search);
+              break;
+            case 'question':
+              state.search.question.push(Search);
               break;
             default:
               console.log("нет такого поиска");
@@ -234,20 +310,32 @@ export default {
             case "park":
               state.result.park = Results.results;
               break;
-            case "onlinebike":
-              state.result.onlinebike = Results.results;
-              break;
-            case "eventbike":
-              state.result.eventbike = Results.results;
-              break;
             case "roadbike":
               state.result.roadbike = Results.results;
               break;
-            case "roadbike":
-              state.result.later = Results.results;
+            case "now":
+              state.result.now = Results.results;
               break;
-            default:
-              console.log("нет такого поиска");
+            case "event":
+              state.result.event = Results.results;
+              break;
+            case 'users':
+              state.result.users = Results.results;
+              break;
+            case 'report':
+              state.result.report = Results.results;
+              break;
+            case 'sos':
+              state.result.sos = Results.results;
+              break;
+            case 'market':
+              state.result.market = Results.results;
+              break;
+            case 'question':
+              state.result.question = Results.results;
+              break;
+              default:
+              console.log("нет такого store.setResultByName");
           }
         }
       }
@@ -270,16 +358,16 @@ export default {
         bounds: "",
         select_borough: "",
         clicked_db: {},
-        actionSheetInfo: {
-          title: "",
-          adress: "",
-          phone: "",
-          open: "",
-          type: "",
-          animation: "default",
-          animationOptions: { duration: 0.2, delay: 1, timing: "ease-in" },
-          visible: false
-        }
+        // actionSheetInfo: {
+        //   title: "",
+        //   adress: "",
+        //   phone: "",
+        //   open: "",
+        //   type: "",
+        //   animation: "default",
+        //   animationOptions: { duration: 0.2, delay: 1, timing: "ease-in" },
+        //   visible: false
+        // }
       },
       mutations: {
         clearLayer(state, type) {
@@ -326,17 +414,17 @@ export default {
           console.log(layer_id);
           state.select_borough = layer_id;
         },
-        set_actionSheetInfo(state, title) {
-          state.actionSheetInfo = {
-            title: title,
-            adress: "Челябинск",
-            type: "район",
-            animation: "default",
-            visible: true
-          };
-        },
+        // set_actionSheetInfo(state, title) {
+        //   state.actionSheetInfo = {
+        //     title: title,
+        //     adress: "Челябинск",
+        //     type: "район",
+        //     animation: "default",
+        //     visible: true
+        //   };
+        // },
         set_clicked_db(state, payload) {
-          state.clicked_db = [];
+          state.clicked_db = {};
           state.clicked_db = payload; 
         }
       }
@@ -420,8 +508,27 @@ export default {
         db_all: state => [...state.now, ...state.users,
            ...state.event, ...state.report, ...state.sos,
             ...state.market,...state.question],
-        db_now: state => [...state.now]
-         },
+        getDbData: state => type => {
+          switch (type) {
+            case 'now':
+                return [...state.now];
+            case 'users':
+                return [...state.users];
+            case 'event':
+                return [...state.event];
+            case 'report':
+                return [...state.report];
+            case 'sos':
+                return [...state.sos];
+            case 'market':
+                return [...state.market];
+            case 'question':
+                return [...state.question];
+            default:
+              console.log("getDbData не найден" + type);
+          }
+        }
+      },
       actions: {
         setNowRef: firebaseAction(({
           bindFirebaseRef
@@ -498,7 +605,10 @@ export default {
       },
       getters: {
         items: state => {
-          return [...state.now]},
+          return [...state.now, ...state.users, 
+            ...state.event, ...state.report,
+            ...state.sos, ...state.market,
+            ...state.question,]},
         invisible_items: state => {
           return [...state.invisible.now, ...state.invisible.users, 
             ...state.invisible.event, ...state.invisible.report,
@@ -520,22 +630,22 @@ export default {
                 state.groups.splice(0, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               case 'users':
-                state.users = payload;
+                state.groups.splice(1, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               case 'event':
-                state.event = payload;
+                state.groups.splice(2, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               case 'report':
-                state.report = payload;
+                state.groups.splice(3, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               case 'sos':
-                state.sos = payload;
+                state.groups.splice(4, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               case 'market':
-                state.market = payload;
+                state.groups.splice(5, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               case 'question':
-                state.question = payload;
+                state.groups.splice(6, 1, { id: payload.type, visible: payload.visible, content: '' });
                 break;
               default:
                 break;
@@ -572,67 +682,71 @@ export default {
 
            },
            set_visible(state, payload) {
+            console.log('set_visible' +JSON.stringify(payload));
+            
             if(payload[0]){
-             switch (payload[0].type) {
+              payload.map(item => {
+             switch (item.type) {
                case 'now':
-                 state.visible.now= payload;
+                 state.visible.now.push(item);
                  break;
                case 'users':
-                 state.visible.users= payload;
+                 state.visible.users.push(item);
                  break;
                case 'event':
-                 state.visible.event= payload;
+                 state.visible.event.push(item);
                  break;
                case 'report':
-                 state.visible.report= payload;
+                 state.visible.report.push(item);
                  break;
                case 'sos':
-                 state.visible.sos= payload;
+                 state.visible.sos.push(item);
                  break;
                case 'market':
-                 state.visible.market= payload;
+                 state.visible.market.push(item);
                  break;
                case 'question':
-                 state.visible.question= payload;
+                 state.visible.question.push(item);
                  break;
                default:
                  break;
-             }}
-             else{
+             }})
+            } else {
                return
              }
 
            },
            set_invisible(state, payload) {
             if(payload[0]){
-             switch (payload[0].type) {
+              payload.map(item => {
+                switch (item.type) {
                case 'now':
-                 state.invisible.now= payload;
+                 state.invisible.now.push(item);
                  break;
                case 'users':
-                 state.invisible.users= payload;
+                 state.invisible.users.push(item);
                  break;
                case 'event':
-                 state.invisible.event= payload;
+                 state.invisible.event.push(item);
                  break;
                case 'report':
-                 state.invisible.report= payload;
+                 state.invisible.report.push(item);
                  break;
                case 'sos':
-                 state.invisible.sos= payload;
+                 state.invisible.sos.push(item);
                  break;
                case 'market':
-                 state.invisible.market= payload;
+                 state.invisible.market.push(item);
                  break;
                case 'question':
-                 state.invisible.question= payload;
+                 state.invisible.question.push(item);
                  break;
                default:
                  break;
-             }}
-             else{
-               return
-             }
+                }})
+              } else {
+                 return
+               }
 
            },
            clear(state, payload) {
@@ -664,64 +778,24 @@ export default {
             }
 
           },
-          clear_visible(state, payload) {
-
-            switch (payload) {
-              case 'now':
+          clear_visible(state) {
                 state.visible.now= [];
-                break;
-              case 'users':
                 state.visible.users= [];
-                break;
-              case 'event':
                 state.visible.event= [];
-                break;
-              case 'report':
                 state.visible.report= [];
-                break;
-              case 'sos':
                 state.visible.sos= [];
-                break;
-              case 'market':
                 state.visible.market= [];
-                break;
-              case 'question':
                 state.visible.question= [];
-                break;
-              default:
-                break;
-            }
-
           },
-          clear_invisible(state, payload) {
-
-          switch (payload) {
-            case 'now':
+          clear_invisible(state) {
               state.invisible.now= [];
-              break;
-            case 'users':
               state.invisible.users= [];
-              break;
-            case 'event':
               state.invisible.event= [];
-              break;
-            case 'report':
               state.invisible.report= [];
-              break;
-            case 'sos':
               state.invisible.sos= [];
-              break;
-            case 'market':
               state.invisible.market= [];
-              break;
-            case 'question':
               state.invisible.question= [];
-              break;
-            default:
-              break;
           }
-
-        }
          },
       actions: {
            set ({commit}, payload){

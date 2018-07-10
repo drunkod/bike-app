@@ -73,8 +73,9 @@ new Vue({
           document.documentElement.setAttribute('onsflag-iphonex-portrait', '');
           document.documentElement.setAttribute('onsflag-iphonex-landscape', '');
         }
-     
-        this.$store.dispatch('db/setNowRef', db.collection('now')).then(() => {
+        
+            //отсев now по времени
+        this.$store.dispatch('db/setNowRef', db.collection('now').where("tst.end", ">", new Date)).then(() => {
           this.$store.dispatch('db/setUsersRef', db.collection('users'));
           this.$store.dispatch('db/setEventRef', db.collection('event'));
           this.$store.dispatch('db/setReportRef', db.collection('report'));
@@ -82,8 +83,6 @@ new Vue({
           this.$store.dispatch('db/setMarketRef', db.collection('market'));
           this.$store.dispatch('db/setQuestionRef', db.collection('question'));
         })
-      
-
   
   }
 });

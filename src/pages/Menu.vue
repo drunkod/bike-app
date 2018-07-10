@@ -21,9 +21,9 @@
         </div>
       </v-ons-list-item>
     </v-ons-list> -->
-    <v-ons-list-title>Auth</v-ons-list-title>
+    <!-- <v-ons-list-title>Auth</v-ons-list-title>
     <v-ons-list>
-      <v-ons-list-item v-for="(item, index) in auth" :key="item.title"
+      <v-ons-list-item v-for="item in auth" :key="item.title"
         :modifier="md && 'nodivider'"
         @click.prevent="login"
       >
@@ -37,9 +37,9 @@
           <v-ons-icon icon="fa-link"></v-ons-icon>
         </div>
       </v-ons-list-item>
-    </v-ons-list>auth
+    </v-ons-list> -->
 
-    <v-ons-list-title>Links</v-ons-list-title>
+    <!-- <v-ons-list-title>Links</v-ons-list-title>
     <v-ons-list>
       <v-ons-list-item v-for="item in links" :key="item.title"
         :modifier="md && 'nodivider'"
@@ -55,7 +55,7 @@
           <v-ons-icon icon="fa-external-link"></v-ons-icon>
         </div>
       </v-ons-list-item>
-    </v-ons-list>
+    </v-ons-list> -->
   </v-ons-page>
 </template>
 

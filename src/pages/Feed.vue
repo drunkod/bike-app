@@ -4,12 +4,15 @@
  <div>
    <!-- post.hashtags.user ||  -->
     <v-ons-card v-for="(post, key) of feed"
-    :key="'1' + key">
+    :key="'1' + key" @click="OpenNewTab(post.link.post)">
       <div class="card__header">
           <div class="card__header__post-type">
-            <div :class="'post-type post-type__' + post.type" v-if="post.type === 'user'">{{ post.hashtags.bike.temp_name }}</div>
+            <div :class="'post-type post-type__' + post.type" v-if="post.type === 'users'">{{ post.hashtags.bike.temp_name }}</div>
             <div :class="'post-type post-type__' + post.type" 
-            v-else-if="post.type === 'now' || post.type === 'event' || post.type === 'report'">{{ post.hashtags.temp_name }}</div>
+            v-else-if="post.type === 'now' || 
+            post.type === 'event' || 
+            post.type === 'report' ||
+            post.type === 'report' ">{{ post.hashtags.temp_name }}</div>
             <!-- <div class="post-type left" vertical-align="center" v-else-if="post.type === 'event'">{{ post.hashtags.event }}</div>
             <div class="post-type left" vertical-align="center" v-else-if="post.type === 'report'">{{ post.hashtags.event }}</div> -->
             <div :class="'post-type post-type__' + post.type" v-if="post.hashtags.user_hashtag">{{ post.hashtags.user_hashtag }}</div>
@@ -21,9 +24,9 @@
           </div>
         <div class="card__header__geo">
           <div class="card__header__geo__text">
-          <div class="place" v-if="post.type === 'user'">{{ post.hashtags.user.place }},</div>
+          <div class="place" v-if="post.type === 'users'">{{ post.hashtags.user.place }},</div>
           <div class="place" v-else>{{ post.hashtags.place }},</div>
-          <div class="region" v-if="post.type === 'user'">{{ post.hashtags.user.region }}</div>
+          <div class="region" v-if="post.type === 'users'">{{ post.hashtags.user.region }}</div>
           <div class="region" v-else>{{ post.hashtags.region }}</div>
           <!-- <div class="street" v-if="post.hashtags.street">{{ post.hashtags.street }}</div> -->
           </div>
@@ -41,13 +44,13 @@
           <div class="time" v-if="post.tst.time">{{ post.tst.time }}</div>        
           <div class="title" v-if="post.title">{{ post.title }}</div>
           <div class="subtitle" v-if="post.msg">{{ post.msg }}</div>
-          <div class="full_name" v-if="post.type === 'user'">{{ post.hashtags.user.first_name + ' ' + post.hashtags.user.last_name }}</div>
-          <div class="model_bike" v-if="post.type === 'user' && post.hashtags.bike.model">{{ post.hashtags.bike.model }}</div>
+          <div class="full_name" v-if="post.type === 'users'">{{ post.hashtags.user.first_name + ' ' + post.hashtags.user.last_name }}</div>
+          <div class="model_bike" v-if="post.type === 'users' && post.hashtags.bike.model">{{ post.hashtags.bike.model }}</div>
         </div>
-        <div class="card__content__hashtags" v-if="post.type === 'user'">
+        <div class="card__content__hashtags" v-if="post.type === 'users'">
           <div v-if="post.hashtags.bike.speed">
             <v-ons-icon class="card__content__hashtags__icon__speed"
-            icon="ion-ios-speedometer, material:ion-md-speedometer" :title="post.hashtags.bike.speed"></v-ons-icon>
+            icon="ion-ios-speedometer, material:ion-md-speedometer" :title="'средняя скорость ' + post.hashtags.bike.speed + ' км/ч'"></v-ons-icon>
           </div>
           <div v-if="!/только/gm.exec(post.hashtags.bike.winter)">
             <v-ons-icon class="card__content__hashtags__icon__snow"
@@ -64,12 +67,12 @@
         </div>
       </div>
       <div class="card__footer">
-          <a :href="post.link.post" target="_blank">   
-          <v-ons-button modifier="cta" class="action-button" v-if="post.type === 'user'">
+          <!-- <a :href="post.link.post" target="_blank">    -->
+          <v-ons-button modifier="cta" class="action-button" v-if="post.type === 'users'">
             {{ post.hashtags.bike.action_button }}</v-ons-button>  
           <v-ons-button modifier="cta" class="action-button" v-else>
             {{ post.hashtags.action_button }}</v-ons-button>
-          </a> 
+          <!-- </a>  -->
         <!-- <div>
         </div> -->
         <div class="card__footer__users">
@@ -156,6 +159,9 @@ export default {
           };
         }
       });
+    },
+    OpenNewTab(url) {		
+		window.open(url, "_blank");		
     }
   }
 };

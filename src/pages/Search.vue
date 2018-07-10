@@ -23,21 +23,24 @@ tag-placeholder="Добавить новый тег" placeholder="Выберит
         </div>
         просто текст</v-ons-list-item>
 
-        <v-ons-list-header v-show="getResultByName('borough')[0]">Районы</v-ons-list-header>
-      <v-ons-list-item v-for="borough in getResultByName('borough')" :key="borough.id" modifier="chevron"
+      <v-ons-list-header v-show="getResultByName('borough')[0]">Районы</v-ons-list-header>
+      <v-ons-list-item v-for="borough in getResultByName('borough')"
+       :key="borough.id" modifier="chevron"
       tappable @click="setSelectedResult(borough)">
         <div class="left">
           <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon>
         </div>
-        {{borough.name}} район {{borough.id}}</v-ons-list-item>
+        {{borough.name}} район {{borough.id}}
+      </v-ons-list-item>
 
-        <v-ons-list-header v-show="getResultByName('shop')[0]">Магазины</v-ons-list-header>
+      <v-ons-list-header v-show="getResultByName('shop')[0]">Магазины</v-ons-list-header>
       <v-ons-list-item v-for="shop in getResultByName('shop')" :key="shop.id" modifier="chevron"
       tappable @click="setSelectedResult(shop)">
         <div class="left">
           <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon>
         </div>
-        Название:{{shop.name}} Адрес: {{shop.address}}</v-ons-list-item>
+        Название:{{shop.name}} Адрес: {{shop.address}}
+      </v-ons-list-item>
         <v-ons-list-header v-show="!(state_result.borough || state_result.shop)">Упс, кажется вы ничего не нашли</v-ons-list-header>
 
 </v-ons-list>
@@ -45,11 +48,11 @@ tag-placeholder="Добавить новый тег" placeholder="Выберит
 </template>
 
 <script>
-const PopupPage = {
-  template: `
-    `
-};
-import Popup from "./Popup.vue";
+// const PopupPage = {
+//   template: `
+//     `
+// };
+// import Popup from "./Popup.vue";
 import "vue-multiselect/dist/vue-multiselect.min.css";
 import Multiselect from "vue-multiselect";
 import { mapActions, mapState, mapGetters, mapMutations } from "vuex";
@@ -57,19 +60,66 @@ export default {
   components: { Multiselect },
   data() {
     return {
-      state_result: { shop: true, borough: true },
+      state_result: { 
+          borough: true,
+          shop: true,
+          master: true,
+          park: true,
+          roadbike: true,
+          easyroute: true,
+          route: true,
+          now: true,
+          event: true,
+          users: true,
+          report: true,
+          sos: true,
+          market: true,
+          question: true 
+      },
       // no_results: false,
       multiselect_input: [],
       componentResults: [],
       // boroughResults: [],
       // shopResults: [],
       fuse_options: {
-        boroughs2: {
+        borough: {
+          threshold: 0.4,
+          keys: ["name", "source"]
+        },
+        shop: {
           threshold: 0.5,
           keys: ["name", "source"]
         },
-        boroughs: {
+        master: {
+          threshold: 0.5,
+          keys: ["name", "source"]
+        },
+        park: {
           threshold: 0.4,
+          keys: ["name", "source"]
+        },
+        roadbike: {
+          threshold: 0.5,
+          keys: ["name", "source"]
+        },
+        now: {
+          threshold: 0.5,
+          keys: ["name", "source"]
+        },
+        users: {
+          threshold: 0.4,
+          keys: ["name", "source"]
+        },
+        sos: {
+          threshold: 0.5,
+          keys: ["name", "source"]
+        },
+        market: {
+          threshold: 0.5,
+          keys: ["name", "source"]
+        },
+        question: {
+          threshold: 0.5,
           keys: ["name", "source"]
         }
       }
@@ -94,65 +144,26 @@ export default {
     multiselect_input() {
       // при изменении ввода поиска
 
-      console.log(
-        this.multiselect_input.reduce(function(sum, current, i) {
-          // обьединение двух и более тэгов
+      // console.log(
+      //   this.multiselect_input.reduce(function(sum, current, i) {
+      //     // обьединение двух и более тэгов
 
-          switch (i) {
-            case 0:
-              return current.name;
-              break;
-            default:
-              return sum + " " + current.name;
-          }
-        }, "")
-      );
+      //     switch (i) {
+      //       case 0:
+      //         return current.name;
+      //         break;
+      //       default:
+      //         return sum + " " + current.name;
+      //     }
+      //   }, "")
+      // );
       // сброс резултатов поиска и убираем сообщение: нет результатов
       this.resetResults();
       if (this.multiselect_input[0]) {
-        this.$search(
-          this.multiselect_input.reduce(function(sum, current, i) {
-            // обьединение двух и более тэгов
-            switch (i) {
-              case 0:
-                return current.name;
-                break;
-              default:
-                return sum + " " + current.name;
-            }
-          }, ""),
-          this.getSearchByName("shop"),
-          this.fuse_options.boroughs
-        ).then(results => {
-          console.log("shopResults" + JSON.stringify(results));
-          if (results[0]) {
-            this.setResultByName({ name: "shop", results: results });
-          } else {
-            this.state_result.shop = false;
-          }
-        });
+        this.fuseSearch('borough');
+        this.fuseSearch('shop');
 
-        this.$search(
-          this.multiselect_input.reduce(function(sum, current, i) {
-            // обьединение двух и более тэгов
-            switch (i) {
-              case 0:
-                return current.name;
-                break;
-              default:
-                return sum + " " + current.name;
-            }
-          }, ""),
-          this.getSearchByName("borough"),
-          this.fuse_options.boroughs
-        ).then(results => {
-          console.log("boroughResults" + JSON.stringify(results));
-          if (results[0]) {
-            this.setResultByName({ name: "borough", results: results });
-          } else {
-            this.state_result.borough = false;
-          }
-        });
+
       }
     }
   },
@@ -180,7 +191,103 @@ export default {
       //     // this.$store.commit("map/set_actionSheetInfo", payload.title);
       //   }
       // },
-
+    fuseSearch(type){
+      this.$search(
+        this.multiselect_input.reduce(function(sum, current, i) {
+          // обьединение двух и более тэгов
+          switch (i) {
+            case 0:
+              return current.name;
+              break;
+            default:
+              return sum + " " + current.name;
+          }
+        }, ""),
+        this.getSearchByName(type),
+        this.getOptionsFuse(type)
+      ).then(results => {
+        console.log(type + JSON.stringify(results));
+        if (results[0]) {
+          this.setResultByName({ name: type, results: results });
+        } else {
+            this.setResultByName({ name: type, results: [] });
+            this.setStateResult(type);  
+          
+        }
+      });  
+    },
+    getOptionsFuse(type) {
+        switch (type) {
+            case "borough":
+              return this.fuse_options.boroughs;
+            case "shop":
+              return this.fuse_options.shop;
+            case "master":
+              return this.fuse_options.master;
+            case "park":
+              return this.fuse_options.park;
+            case "now":
+              return this.fuse_options.now;
+            case "event":
+              return this.fuse_options.event;
+            case "roadbike":
+              return this.fuse_options.roadbike;
+            case 'users':
+              return this.fuse_options.users;
+            case 'report':
+              return this.fuse_options.report;
+            case 'sos':
+              return this.fuse_options.sos;
+            case 'market':
+              return this.fuse_options.market;
+            case 'question':
+              return this.fuse_options.question;
+            default:
+              console.log("нет такой getOptionsFuse");
+          }   
+    },
+    setStateResult(type) {
+        switch (type) {
+            case "borough":
+                this.state_result.borough = false;
+                break;
+            case "shop":
+                this.state_result.shop = false;
+                break;
+            case "master":
+                this.state_result.master = false;
+                break;
+            case "park":
+                this.state_result.park = false;
+                break;
+            case "roadbike":
+                this.state_result.roadbike = false;
+                break;
+            case "now":
+                this.state_result.now = false;
+                break;
+            case "event":
+                this.state_result.event = false;
+                break;
+            case 'users':
+                this.state_result.users = false;
+                break;
+            case 'report':
+                this.state_result.report = false;
+                break;
+            case 'sos':
+                this.state_result.sos = false;
+                break;
+            case 'market':
+                this.state_result.market = false;
+                break;
+            case 'question':
+                this.state_result.question = false;
+                break;
+            default:
+              console.log("нет такой setStateResult");
+          }   
+    },
     resetResults() {
       this.setResultByName({ name: "shop", results: [] });
       this.setResultByName({ name: "borough", results: [] });
@@ -201,24 +308,24 @@ export default {
       this.multiselect_options[0].options.push(tag);
       this.multiselect_input.push(tag);
     },
-    transition(animation, name) {
-      //this.PopupPage.name = name
-      //this.PopupPage.name = name
-      this.$store.commit("navigator/options", {
-        // Sets animations
-        animation: animation,
-        // Resets default options
-        callback: () => this.$store.commit("navigator/options", {})
-      });
-      this.$store.commit("navigator/push", {
-        extends: Popup,
-        data() {
-          return {
-            animation: animation
-          };
-        }
-      });
-    }
+    // transition(animation, name) {
+    //   //this.PopupPage.name = name
+    //   //this.PopupPage.name = name
+    //   this.$store.commit("navigator/options", {
+    //     // Sets animations
+    //     animation: animation,
+    //     // Resets default options
+    //     callback: () => this.$store.commit("navigator/options", {})
+    //   });
+    //   this.$store.commit("navigator/push", {
+    //     extends: Popup,
+    //     data() {
+    //       return {
+    //         animation: animation
+    //       };
+    //     }
+    //   });
+    // }
   },
 
   //this.$refs.multiselect.$el.focus()
@@ -231,6 +338,9 @@ export default {
 </script>
 
 <style scoped>
+.multiselect--active {
+    z-index: 6;
+}
 .right-icon {
   margin-left: 10px;
 }
