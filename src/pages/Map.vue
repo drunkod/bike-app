@@ -71,8 +71,8 @@
       </v-ons-list>
       <template slot="footer">
         <div class="alert-dialog-button">
-          <v-ons-button @click="save_user_input_geojson()" :disabled="selectedItem === 'Select'" modifier="quiet">Сохранить</v-ons-button>
-          <v-ons-button modifier="quiet">Отмена</v-ons-button>
+          <v-ons-button @click="save_user_input_geojson(); alertDialog1Visible = false;" :disabled="selectedItem === 'Select'" modifier="quiet">Сохранить</v-ons-button>
+          <v-ons-button @click="user_input_geojson = null; alertDialog1Visible = false;" modifier="quiet">Отмена</v-ons-button>
         </div>
       </template>
     </v-ons-alert-dialog>
@@ -226,13 +226,13 @@ export default {
     return {
             items: [
         { text: 'Выберите тип маршрута', value: 'Select' },
-        { text: 'На учебу', value: 'Vue' },
-        { text: 'На работу', value: 'React' },
-        { text: 'В магазин', value: 'Vue' },
-        { text: 'В парк', value: 'React' },
-        { text: 'На учебу', value: 'Vue' },
+        { text: 'На учебу', value: 'study' },
+        { text: 'На работу', value: 'work' },
+        { text: 'В магазин', value: 'shop' },
+        { text: 'В парк', value: 'park' },
+        { text: 'В кино', value: 'cinema' },
         
-        { text: 'Прогулка', value: 'Angular' }
+        { text: 'Прогулка', value: 'walk' }
       ],
       selectedItem: 'Select',
       alertDialog1Visible: false,
@@ -528,7 +528,9 @@ export default {
     }),
     save_user_input_geojson() {
       this.user_input_geojson.geojson.properties.type = this.selectedItem;
-       this.dbSave(this.user_input_geojson);
+       this.dbSave(this.user_input_geojson).then(()=>{
+         this.$ons.notification.toast('Спасибо! ваш маршрут сохранен)', { timeout: 1000, animation: 'fall' })
+       });
 
     },
     set_user_input_geojson({geojson,properties,type,geometry}) {
@@ -1373,6 +1375,14 @@ export default {
       this_map.on('pm:drawend', e => {
           console.log(e);
           this.alertDialog1Visible = true;
+          // e.sourceTarget.remove();
+          // this.showPopover('div.leaflet-pane.leaflet-overlay-pane', 'down', true);
+       
+      });
+      this_map.on('pm:create', e => {
+          console.log(e);
+          
+          this_map.removeLayer(e.layer);
           // this.showPopover('div.leaflet-pane.leaflet-overlay-pane', 'down', true);
        
       });
