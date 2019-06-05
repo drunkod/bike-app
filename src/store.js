@@ -1,7 +1,7 @@
 // import axios from 'axios';
 import { vuexfireMutations, firestoreAction } from "vuexfire";
 // import { DataSet } from "vue2vis";
-const { auth } = require("./firebaseConfig.js");
+const { auth, routesCollection } = require("./firebaseConfig.js");
 export default {
   mutations: {
     ...vuexfireMutations
@@ -380,25 +380,13 @@ export default {
         setGeoJson(state, geojson) {
           switch (geojson.type_post) {
             case "now":
-              state.geoJson.now = geojson;
-              break;
             case "users":
-              state.geoJson.users = geojson;
-              break;
             case "event":
-              state.geoJson.event = geojson;
-              break;
             case "report":
-              state.geoJson.report = geojson;
-              break;
             case "sos":
-              state.geoJson.sos = geojson;
-              break;
             case "market":
-              state.geoJson.market = geojson;
-              break;
             case "question":
-              state.geoJson.question = geojson;
+              state.geoJson[geojson.type_post] = geojson;
               break;
             default:
               break;
@@ -439,7 +427,8 @@ export default {
       state: {
         token: localStorage.getItem("user-token") || "",
         status: "",
-        hasLoadedOnce: false
+        hasLoadedOnce: false,
+        user: null
       },
       mutations: {
         AUTH_REQUEST: state => {
@@ -447,7 +436,7 @@ export default {
         },
         AUTH_SUCCESS: (state, resp) => {
           state.status = "success";
-          // state.token = resp.token;
+          state.user = resp.user;
           state.hasLoadedOnce = true;
         },
         AUTH_ERROR: state => {
@@ -479,8 +468,7 @@ export default {
                     window.location.href.split("?")[0]
                   );
                 }
-                // Clear email from storage.
-                window.localStorage.removeItem("emailForSignIn");
+
                 // Signed-in user's information.
                 var user = result.user;
                 var isNewUser = result.additionalUserInfo.isNewUser;
@@ -567,6 +555,30 @@ export default {
         }
       },
       actions: {
+        // saveUserGeojson: firestoreAction(({ state }, geojson) => {
+        //   // we first create a copy that excludes `id`
+        //   // this exclusion is automatic because `id` is non-enumerable
+        //   // const user = { ...state.user }
+        //   // user.lastName = newLastName
+
+        //   // return the promise so we can await this action
+        //   return routesCollection
+        //     .doc()
+        //     .set(geojson)
+        //     .then(() => {
+        //       console.log('geojson updated!')
+        //     })
+        // }),
+        saveUserGeojson({ commit }, geojson) {
+          console.log(JSON.stringify(geojson));
+
+          return routesCollection
+            .doc()
+            .set(geojson)
+            .then(() => {
+              console.log("geojson updated!");
+            });
+        },
         setNowRef: firestoreAction(({ bindFirestoreRef }, ref) => {
           bindFirestoreRef("now", ref);
         }),
@@ -830,25 +842,13 @@ export default {
         clear(state, type) {
           switch (type) {
             case "now":
-              state.now = [];
-              break;
             case "users":
-              state.users = [];
-              break;
             case "event":
-              state.event = [];
-              break;
             case "report":
-              state.report = [];
-              break;
             case "sos":
-              state.sos = [];
-              break;
             case "market":
-              state.market = [];
-              break;
             case "question":
-              state.question = [];
+              state[type] = [];
               break;
             default:
               break;
@@ -857,25 +857,13 @@ export default {
         set(state, payload) {
           switch (payload.type) {
             case "now":
-              state.now = [];
-              break;
             case "users":
-              state.users = [];
-              break;
             case "event":
-              state.event = [];
-              break;
             case "report":
-              state.report = [];
-              break;
             case "sos":
-              state.sos = [];
-              break;
             case "market":
-              state.market = [];
-              break;
             case "question":
-              state.question = [];
+              state[payload.type] = [];
               break;
             default:
               break;

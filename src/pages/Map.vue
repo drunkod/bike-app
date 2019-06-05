@@ -1,17 +1,21 @@
 <template>
-  <v-ons-page >
+  <v-ons-page>
     <div id="map" style="height: 100%;">
-    <v-map ref="map" @l-click="onClick"
-     @l-overlayremove="overlayremove"
-      @l-overlayadd="overlayadd" :zoom="zoom"
-       :center="center" :min-zoom="minZoom"
-        :max-zoom="maxZoom" :dragging=dragging
-         :fullscreenControl=fullscreenControl
-          :bounds=bounds>
-    <v-tilelayer :url="url" :attribution="attribution">
-    </v-tilelayer>
-    </v-map>
-   
+      <v-map
+        ref="map"
+        @l-click="onClick"
+        @l-overlayremove="overlayremove"
+        @l-overlayadd="overlayadd"
+        :zoom="zoom"
+        :center="center"
+        :min-zoom="minZoom"
+        :max-zoom="maxZoom"
+        :dragging="dragging"
+        :fullscreenControl="fullscreenControl"
+        :bounds="bounds"
+      >
+        <v-tilelayer :url="url" :attribution="attribution"></v-tilelayer>
+      </v-map>
     </div>
 
     <!-- <v-ons-dialog
@@ -43,38 +47,33 @@
       </v-ons-list-item>
     </v-ons-list>
       
-    </v-ons-dialog> -->
+    </v-ons-dialog>-->
 
-    <v-ons-alert-dialog modifier="rowfooter"
-      :visible.sync="alertDialog1Visible"
-    >
+    <v-ons-alert-dialog modifier="rowfooter" :visible.sync="alertDialog1Visible">
       <span slot="title">Опишите маршрут</span>
       <p style="text-align: center">Ваш любимый маршрут в пределах города</p>
-        <v-ons-list>
-      <v-ons-list-item>
-        <div class="center">
-
-          <v-ons-select style="width: 100%"
-            v-model="selectedItem"
-          >
-            <option :required="true" v-for="item in items" :value="item.value">
-              <v-ons-icon icon="fa-file">{{ item.text }}</v-ons-icon> 
-            </option>
-          </v-ons-select>
-
-        </div>
-      </v-ons-list-item>
-      <v-ons-list-item>
-        <div class="center">
-          <v-ons-icon icon="fa-file"></v-ons-icon>{{ selectedItem }} is awesome!
-        </div>
-      </v-ons-list-item>
-    </v-ons-list>
+      <v-ons-list>
+        <v-ons-list-item>
+          <div class="center">
+            <v-ons-select style="width: 100%" v-model="selectedItem">
+              <option :required="true" v-for="item in items" :value="item.value">
+                <v-ons-icon icon="fa-file">{{ item.text }}</v-ons-icon>
+              </option>
+            </v-ons-select>
+          </div>
+        </v-ons-list-item>
+        <v-ons-list-item>
+          <div class="center">
+            <v-ons-icon icon="fa-file"></v-ons-icon>
+            {{ selectedItem }} is awesome!
+          </div>
+        </v-ons-list-item>
+      </v-ons-list>
       <template slot="footer">
         <div class="alert-dialog-button">
-        <v-ons-button :disabled="selectedItem === 'Select'" modifier="quiet">Сохранить</v-ons-button>
-        <v-ons-button modifier="quiet">Отмена</v-ons-button>
-       </div>
+          <v-ons-button @click="save_user_input_geojson()" :disabled="selectedItem === 'Select'" modifier="quiet">Сохранить</v-ons-button>
+          <v-ons-button modifier="quiet">Отмена</v-ons-button>
+        </div>
       </template>
     </v-ons-alert-dialog>
   </v-ons-page>
@@ -112,6 +111,7 @@ import {
   mapMutations
 } from "vuex";
 import { equal } from 'assert';
+import { log } from 'util';
 // map init
 
 const tileProviders = [
@@ -253,6 +253,7 @@ export default {
       route_map: null,
       routes_map: null,
       my_routes_map: null,
+      user_input_geojson: null,
       shop_map: null,
       master_map: null,
       park_map: null,
@@ -522,14 +523,35 @@ export default {
       }),
     ...mapActions(
       {
-      timelineSet: "timeline/set"
+      timelineSet: "timeline/set",
+      dbSave: "db/saveUserGeojson"
     }),
-    // showPopover(event, direction, coverTarget = false) {
-    //   this.popoverTarget = event;
-    //   this.popoverDirection = direction;
-    //   this.coverTarget = coverTarget;
-    //   this.popoverVisible = true;
-    // },
+    save_user_input_geojson() {
+      this.user_input_geojson.geojson.properties.type = this.selectedItem;
+       this.dbSave(this.user_input_geojson);
+
+    },
+    set_user_input_geojson({geojson,properties,type,geometry}) {
+      this.user_input_geojson = 
+      {
+          type: 'routes',
+        uid: '12345',
+        geojson: { properties, type, 
+        geometry:{ coordinates: 
+        [...this.changeCoordinates(geometry.coordinates)], 
+        type: geometry.type}}
+      }
+    },
+    changeCoordinates(arr){
+      return arr.map((n) =>{
+        return {lat: n[0], long:n[1]}
+      })
+    },
+    returnCoordinates(arr){
+      return arr.map((n) =>{
+        return [n.lat, n.long]
+      })
+    },
     getIconUrl(type){
         switch (type) {
             case 'now':
@@ -1345,6 +1367,7 @@ export default {
       this_map.on('pm:drawstart', ({ workingLayer }) => {
         workingLayer.on('pm:vertexadded', e => {
           console.log(e);
+          this.set_user_input_geojson(workingLayer.toGeoJSON());
         });
       });
       this_map.on('pm:drawend', e => {
@@ -1359,7 +1382,7 @@ export default {
 <style>
 @import "leaflet.markercluster/dist/MarkerCluster.css";
 @import "leaflet.markercluster/dist/MarkerCluster.Default.css";
-@import 'leaflet.pm/dist/leaflet.pm.css';
+@import "leaflet.pm/dist/leaflet.pm.css";
 </style>
 
 <style scoped>
