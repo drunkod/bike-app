@@ -24,55 +24,21 @@
       <meta name="apple-mobile-web-app-title" content="Велосипед - Каждый день">
       <meta name="application-name" content="Велосипед - Каждый день">
       <meta name="theme-color" content="#ffffff">
-      <link rel="manifest" href="/manifest.json">
-      <script src="/src/assets/js/moment-ru.js"></script>
+      <script src="./assets/js/moment-ru.js"></script>
       <title>Велосипед - Каждый день | Челябинск</title>
   </head>
   <body>
     <div id="app"></div>
   </body>
 
-  <script src="https://vk.com/js/api/openapi.js?152" type="text/javascript"></script>
+  <script src="https://vk.com/js/api/xd_connection.js?2"  type="text/javascript"></script>
   <script>
-        // VK.init({
-        //   apiId: 6398624
-        // });
-  _hcwp = window._hcwp || [];
-  _hcwp.push({
-  widget: "Stream",
-  widget_id: 92748,
-  hc_disable: 1,
-  xid: "chat_chelyabinsk",
-  append: "#chat_widget",
-  callback: function(app, init) {
-  app.on('siteAuth', function(packet) {
-    console.log('event site auth =' + packet);
-  });
-  app.on('streamMessage', function(packet) {
-    console.log('событие событие streamMessage =' + JSON.stringify(packet));
-  });
-  app.on('streamTopic', function(packet) {
-    console.log('event streamTopic =' + JSON.stringify(packet));
-  });
-  app.on('streamLike', function(packet) {
-    console.log('event streamLike =' + JSON.stringify(packet));
-  });
-  },
-  texts: {
-  "Comments" : "Сообщения",
-  "Add comment": "Отправить",
-  }
-  });
-  (function() {
-    HC_LOAD_INIT = true;
-    var startzoom = 10;
-    var lang = (navigator.language || navigator.systemLanguage || navigator.userLanguage || "en").substr(0, 2).toLowerCase();
-    var hcc = document.createElement("script");
-    hcc.type = "text/javascript";
-    hcc.async = true;
-    hcc.src = ("https:" == document.location.protocol ? "https" : "http") + "://w.hypercomments.com/widget/hc/92748/" + lang + "/widget.js";
-    var s = document.getElementsByTagName("script")[0];
-    s.parentNode.insertBefore(hcc, s.nextSibling);
-  })();
+  // инициализация вк
+VK.init({apiId: 6164778}, function() { 
+     console.log('Init successful');
+  }, function() { 
+     console.log('Error init');
+}, '5.73'); 
   </script>
+  <!-- <%= process.env.apikey_thunderforestcycle %>  -->
 </html>

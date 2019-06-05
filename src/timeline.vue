@@ -110,7 +110,7 @@ export default {
         timelineStage(){
             
             this.clear_visible();
-            console.log("set_visible" + JSON.stringify(this.$refs.timeline.visData.items.get(this.getVisibleItems())));
+            // console.log("set_visible" + JSON.stringify(this.$refs.timeline.visData.items.get(this.getVisibleItems())));
             this.set_visible(this.$refs.timeline.visData.items.get(this.getVisibleItems())
             .map(item => { return item.db }));
             this.clear_invisible();
@@ -141,7 +141,7 @@ export default {
             return diff;
         },
         VisibleItemsAddToMap(){
-            console.log("VisibleItemsAddToMap" + JSON.stringify(this.getVisibleItems()));
+            // console.log("VisibleItemsAddToMap" + JSON.stringify(this.getVisibleItems()));
 
             
             
@@ -156,11 +156,11 @@ export default {
 
         },
         onItemsAdd(){
-           console.log("onItemsAdd" + JSON.stringify(this.getVisibleItems())); 
+        //    console.log("onItemsAdd" + JSON.stringify(this.getVisibleItems())); 
            this.timelineStage();
         },
         onSelected(e){
-           console.log("onSelected" + JSON.stringify(e.items[0])); 
+        //    console.log("onSelected" + JSON.stringify(e.items[0])); 
            if (e.items[0]) {
                 this.set_clicked_db(this.$refs.timeline.visData.items.get(e.items[0]).db);
            }else {
@@ -178,30 +178,182 @@ export default {
 </script>
 
 <style>
-        .vis-item.green {
+        .vis-item.vis-item-type__now {
             background-color: white;
             border-color: white;
             color: black;
             font-family: monospace;
             box-shadow: 0 0 8px rgb(77, 204, 66);
             }
-            .vis-item.vis-dot.green {
+            .vis-item.vis-dot.vis-item-type__now {
         border-color: rgb(77, 204, 66);
             }
-            .vis-item.vis-line.green {
+            .vis-item.vis-line.vis-item-type__now {
             border-color: rgb(77, 204, 66);
             }
-            .vis-item.vis-box.green {
+            .vis-item.vis-box.vis-item-type__now {
             border-radius: 0;
             border-width: 1px;
             font-size: 6pt;
             font-weight: bold;
             cursor: pointer;
             }
-            .vis-item.vis-selected.green {
+            .vis-item.vis-selected.vis-item-type__now {
                 border-color: #c3c3c1;
             background-color: #eeeeee;
             }
+
+        .vis-item.vis-item-type__event {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px rgb(14, 228, 255);
+            }
+            .vis-item.vis-dot.vis-item-type__event {
+        border-color: rgb(14, 228, 255);
+            }
+            .vis-item.vis-line.vis-item-type__event {
+            border-color: rgb(14, 228, 255);
+            }
+            .vis-item.vis-box.vis-item-type__event {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.vis-item-type__event {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            }
+
+        .vis-item.vis-item-type__report {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px #59b54f;
+            }
+            .vis-item.vis-dot.vis-item-type__report {
+        border-color: #59b54f;
+            }
+            .vis-item.vis-line.vis-item-type__report {
+            border-color: #59b54f;
+            }
+            .vis-item.vis-box.vis-item-type__report {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.vis-item-type__report {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            }
+
+        .vis-item.vis-item-type__users {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px goldenrod;
+            }
+            .vis-item.vis-dot.vis-item-type__users {
+        border-color: goldenrod;
+            }
+            .vis-item.vis-line.vis-item-type__users {
+            border-color: goldenrod;
+            }
+            .vis-item.vis-box.vis-item-type__users {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.vis-item-type__users {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            }
+
+        .vis-item.vis-item-type__sos {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px red;
+            }
+            .vis-item.vis-dot.vis-item-type__sos {
+        border-color: red;
+            }
+            .vis-item.vis-line.vis-item-type__sos {
+            border-color: red;
+            }
+            .vis-item.vis-box.vis-item-type__sos {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.vis-item-type__sos {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            } 
+
+
+        .vis-item.vis-item-type__market {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px #638eed;
+            }
+            .vis-item.vis-dot.vis-item-type__market {
+        border-color: #638eed;
+            }
+            .vis-item.vis-line.vis-item-type__market {
+            border-color: #638eed;
+            }
+            .vis-item.vis-box.vis-item-type__market {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.vis-item-type__market {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            } 
+
+        .vis-item.vis-item-type__question {
+            background-color: white;
+            border-color: white;
+            color: black;
+            font-family: monospace;
+            box-shadow: 0 0 8px #f5976c;
+            }
+            .vis-item.vis-dot.vis-item-type__question {
+        border-color: #f5976c;
+            }
+            .vis-item.vis-line.vis-item-type__question {
+            border-color: #f5976c;
+            }
+            .vis-item.vis-box.vis-item-type__question {
+            border-radius: 0;
+            border-width: 1px;
+            font-size: 6pt;
+            font-weight: bold;
+            cursor: pointer;
+            }
+            .vis-item.vis-selected.vis-item-type__question {
+                border-color: #c3c3c1;
+            background-color: #eeeeee;
+            }                                   
+                                    
             .vis-item.gray {
             background-color: white;
             border-color: white;
@@ -226,33 +378,6 @@ export default {
                 border-color: #c3c3c1;
             background-color: #eeeeee;
             }
-            
-            
-                .vis-item.red {
-            background-color: white;
-            border-color: white;
-            color: red;
-            font-family: monospace;
-            box-shadow: 0 0 8px red;
-            }
-            .vis-item.vis-dot.red {
-        border-color: red;
-            }
-            .vis-item.vis-line.red {
-            border-color: red;
-            }
-            .vis-item.vis-box.red {
-            border-radius: 0;
-            border-width: 1px;
-            font-size: 6pt;
-            font-weight: bold;
-            cursor: pointer;
-            }
-            .vis-item.vis-selected.red {
-                border-color: #c3c3c1;
-            background-color: #eeeeee;
-            }
-
 
 </style>
 
@@ -260,6 +385,7 @@ export default {
 
 
 .panelvis {
+    font-size: 0.8em;
     background-color: rgba(255, 255, 255, 0.7);
     z-index: 10;
     bottom: -1100px;

@@ -1,41 +1,55 @@
-var path = require('path');
-var webpack = require('webpack');
-var ExtractTextPlugin = require('extract-text-webpack-plugin');
-var HtmlWebpackPlugin = require('html-webpack-plugin');
-var CopyWebpackPlugin = require('copy-webpack-plugin');
+var path = require("path");
+var webpack = require("webpack");
+var ExtractTextPlugin = require("extract-text-webpack-plugin");
+var HtmlWebpackPlugin = require("html-webpack-plugin");
+var CopyWebpackPlugin = require("copy-webpack-plugin");
+var WebpackPwaManifest = require("webpack-pwa-manifest");
+
+const VueLoaderPlugin = require("vue-loader/lib/plugin");
 
 var browserTargets = [
-  '> 1%',
-  'iOS >= 8.0',
-  'Android >= 4.4',
-  'Chrome >= 30',
-  'Safari >= 9',
-  'Firefox ESR',
-  'Opera 12.1'
+  "> 1%",
+  "iOS >= 8.0",
+  "Android >= 4.4",
+  "Chrome >= 30",
+  "Safari >= 9",
+  "Firefox ESR",
+  "Opera 12.1"
 ];
 
 var babelOptions = {
   babelrc: false,
-  presets: [ ['env', { browsers: browserTargets }], "stage-2" ]
+  // presets: [ ['env', { browsers: browserTargets }], "stage-2" ]
+  presets: [
+    [
+      "@babel/preset-env",
+      {
+        modules: false,
+        targets: {
+          browsers: ["> 1%", "last 2 versions", "not ie <= 8", "ie >= 11"]
+        }
+      }
+    ]
+  ]
 };
 
 module.exports = {
-  watch: process.env.WEBPACK_WATCH === 'true',
-  entry: './src/main.js',
+  watch: process.env.WEBPACK_WATCH === "true",
+  entry: "./src/main.js",
   output: {
-    path: path.resolve(__dirname, './www'),
-    publicPath: '',
-    filename: 'build.js'
+    path: path.resolve(__dirname, "./www"),
+    publicPath: "",
+    filename: "build.js"
   },
   module: {
     rules: [
       {
         test: /\.vue$/,
-        loader: 'vue-loader',
+        loader: "vue-loader",
         options: {
           loaders: {
             js: {
-              loader: 'babel-loader',
+              loader: "babel-loader",
               options: babelOptions
             }
           }
@@ -44,34 +58,70 @@ module.exports = {
       },
       {
         test: /\.js$/,
-        loader: 'babel-loader',
+        loader: "babel-loader",
         exclude: /node_modules/,
         options: babelOptions
       },
       {
-        test: /\.(geojson|png|jpe?g|gif|svg|woff|woff2|ttf|eot|ico)$/,
-        loader: 'file-loader',
+        test: /\.(png|jpe?g|gif|svg|webp)$/,
+        loader: "file-loader",
         options: {
-          name: '[name].[ext]?[hash]'
+          name: "[name].[ext]?[hash]",
+          outputPath: "assets/img/"
+        }
+      },
+      {
+        test: /\.(woff|woff2|ttf|eot)$/,
+        loader: "file-loader",
+        options: {
+          name: "[name].[ext]?[hash]",
+          outputPath: "assets/font/"
+        }
+      },
+      {
+        test: /\.ico$/,
+        loader: "file-loader",
+        options: {
+          name: "[name].[ext]?[hash]",
+          outputPath: "assets/icon/"
+        }
+      },
+      {
+        test: /\.geojson$/,
+        loader: "file-loader",
+        options: {
+          name: "[name].[ext]?[hash]",
+          outputPath: "assets/geojson/"
+        }
+      },
+      {
+        test: /moment-ru.js$/,
+        loader: "file-loader",
+        options: {
+          name: "[name].[ext]?[hash]",
+          outputPath: "assets/js/"
         }
       },
       {
         test: /\.css$/,
         loader: ExtractTextPlugin.extract({
-          fallback: 'style-loader',
+          fallback: "style-loader",
           use: [
             {
-              loader: 'css-loader',
+              loader: "css-loader",
               options: { importLoaders: 1 }
             },
             {
-              loader: 'postcss-loader',
+              loader: "postcss-loader",
               options: {
                 plugins: [
-                  require('postcss-smart-import')(),
-                  require('postcss-url')(),
-                  require('postcss-base64')({ extensions: ['.svg'], root: 'src' }),
-                  require('postcss-cssnext')({ browsers: browserTargets })
+                  require("postcss-import")(),
+                  require("postcss-url")(),
+                  require("postcss-base64")({
+                    extensions: [".svg"],
+                    root: "src"
+                  }),
+                  require("postcss-cssnext")({ browsers: browserTargets })
                 ]
               }
             }
@@ -81,17 +131,48 @@ module.exports = {
     ]
   },
   plugins: [
-    new ExtractTextPlugin('[name].css'),
+    new VueLoaderPlugin(),
+    new ExtractTextPlugin("[name].css"),
     new HtmlWebpackPlugin({
-      template: 'src/index.html'
+      template: "src/index.html"
     }),
-    new CopyWebpackPlugin([{
-      from: 'static/'
-    }])
+    new CopyWebpackPlugin([
+      {
+        from: "static/"
+      }
+    ]),
+    new WebpackPwaManifest({
+      name: "Велосипед 🚲 Каждый день | Челябинск",
+      short_name: "ВКД 🚵 Челябинск" + process.env.apikey_thunderforestcycle,
+      description:
+        "Велосипед - Каждый день | Карта велосипедного Челябинска. На карте вы можете найти компанию, велопрокат, маршруты, велопарковки, велоремонт, велоквест, велотуры, объявления - все для прогулки на велосипеде по городу Челябинску.",
+      icons: [
+        {
+          src: path.resolve("./src/assets/img/android-chrome-256x256.png"),
+          sizes: [96, 128, 192, 256, 384, 512] // multiple sizes
+        }
+        // {
+        //   src: path.resolve('src/assets/large-icon.png'),
+        //   size: '1024x1024' // you can also use the specifications pattern
+        // }
+      ],
+      theme_color: "#ffffff",
+      background_color: "#ffffff",
+      start_url: "./index.html",
+      display: "standalone",
+      orientation: "portrait",
+      inject: true,
+      fingerprints: true,
+      ios: false,
+      publicPath: null,
+      includeDirectory: true,
+      gcm_sender_id: "482941778795",
+      DO_NOT_CHANGE_GCM_SENDER_ID: "Do not change the GCM Sender ID"
+    })
   ],
   resolve: {
     alias: {
-      'vue$': 'vue/dist/vue.esm.js',
+      vue$: "vue/dist/vue.esm.js"
       //// For development:
       // 'vue-onsenui/esm': path.join(__dirname, '..', 'OnsenUI', 'bindings', 'vue', 'esm'),
       // 'vue-onsenui$': path.join(__dirname, '..', 'OnsenUI', 'bindings', 'vue', 'dist', 'vue-onsenui'),
@@ -106,21 +187,27 @@ module.exports = {
   performance: {
     hints: false
   },
-  devtool: '#eval-source-map'
+  optimization: {
+    runtimeChunk: "single",
+    splitChunks: {
+      chunks: "all"
+    }
+  },
+  devtool: "#eval-source-map"
 };
 
-if (process.env.NODE_ENV === 'production') {
-  module.exports.devtool = '#source-map';
+if (process.env.NODE_ENV === "production") {
+  module.exports.devtool = "#source-map";
   // http://vue-loader.vuejs.org/en/workflow/production.html
   module.exports.plugins = (module.exports.plugins || []).concat([
     new webpack.DefinePlugin({
-      'process.env': {
+      "process.env": {
         NODE_ENV: '"production"',
         CITY: '"chelyabinsk"',
         WS_HOST: '"map-nodered-env-8292438.mircloud.host"',
         WS_PATH: '"/worldmap/socket.io"',
         apikey_thunderforestcycle: '"e6cddee28b73463fae988ab5e00dc67f"',
-        widget_id: '92748',
+        widget_id: "92748",
         lat_city: '"55.160026"', //ш
         lon_city: '"61.402590"', //д
         vk_bike: '"71008034"',
@@ -140,22 +227,22 @@ if (process.env.NODE_ENV === 'production') {
   ]);
 }
 
-if (process.env.NODE_ENV === 'development') {
+if (process.env.NODE_ENV === "development") {
   // http://vue-loader.vuejs.org/en/workflow/production.html
   module.exports.plugins = (module.exports.plugins || []).concat([
     new webpack.DefinePlugin({
-      'process.env': {
+      "process.env": {
         NODE_ENV: '"development"',
         CITY: '"chelyabinsk"',
-          WS_HOST: '"map-nodered-env-8292438.mircloud.host"',
-          WS_PATH: '"/worldmap/socket.io"',
-          apikey_thunderforestcycle: '"e6cddee28b73463fae988ab5e00dc67f"',
-          widget_id: '92748',
-          lat_city: '"55.160026"', //ш
-          lon_city: '"61.402590"', //д
-          vk_bike: '"71008034"',
-          vk_overhear: '"90700964"',
-          chat_city: '"chat_chelyabinsk"'
+        WS_HOST: '"map-nodered-env-8292438.mircloud.host"',
+        WS_PATH: '"/worldmap/socket.io"',
+        apikey_thunderforestcycle: '"e6cddee28b73463fae988ab5e00dc67f"',
+        widget_id: "92748",
+        lat_city: '"55.160026"', //ш
+        lon_city: '"61.402590"', //д
+        vk_bike: '"71008034"',
+        vk_overhear: '"90700964"',
+        chat_city: '"chat_chelyabinsk"'
       }
     })
   ]);

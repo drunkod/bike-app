@@ -1,10 +1,10 @@
 // import axios from 'axios';
-import {firebaseMutations, firebaseAction} from 'vuexfire';
-import { DataSet } from 'vue2vis';
-
+import { vuexfireMutations, firestoreAction } from "vuexfire";
+// import { DataSet } from "vue2vis";
+const { auth } = require("./firebaseConfig.js");
 export default {
   mutations: {
-    ...firebaseMutations
+    ...vuexfireMutations
   },
   modules: {
     navigator: {
@@ -57,7 +57,8 @@ export default {
       strict: true,
       namespaced: true,
       state: {
-        index: 3
+        //открытый таб при загрузке
+        index: 1
       },
       mutations: {
         set(state, index, rootState) {
@@ -118,8 +119,10 @@ export default {
       },
       getters: {
         open: (state, getters, rootState) => {
-          if (rootState.tabbar.index === 4) {
-            console.log("таб4");
+          //при открытии открытии таба
+          // - открывается поиск
+          if (rootState.tabbar.index === 2) {
+            console.log("таб2");
             return true;
           }
           return false;
@@ -170,48 +173,49 @@ export default {
           // }
           // var shallowCopy = state.search.borough.slice();
           // var shallowCopy2 = state.search.shop.slice();
-          return [{
+          return [
+            {
               title: "Вы искали раньше",
               options: state.multiselect_options.later
-            },{
-              title: "Районы города",
-              options: state.search.borough
             },
             {
-                title: "Магазины",
-                options: state.search.shop
-              },{
               title: "Мастерские",
               options: state.search.master
             },
             {
-                title: "Сейчас",
-                options: state.search.now
-              },{
-              title: "Встречи",
-              options: state.search.event
+              title: "Магазины",
+              options: state.search.shop
             },
             {
-                title: "Новые участники",
-                options: state.search.users
-              },{
-              title: "Фото отчеты",
-              options: state.search.report
-            },
-            {
-                title: "Взаимопомощь",
-                options: state.search.shop
-              },{
               title: "Районы города",
-              options: state.search.sos
-            },
-            {
-                title: "Маркет",
-                options: state.search.market
-              },{
-              title: "Вопросы",
-              options: state.search.question
-            }]
+              options: state.search.borough
+            }
+            // {
+            //     title: "Сейчас",
+            //     options: state.search.now
+            //   },{
+            //   title: "Встречи",
+            //   options: state.search.event
+            // },
+            // {
+            //     title: "Новые участники",
+            //     options: state.search.users
+            //   },{
+            //   title: "Фото отчеты",
+            //   options: state.search.report
+            // },
+            // {
+            //     title: "Взаимопомощь",
+            //     options: state.search.sos
+            //   },
+            // {
+            //     title: "Маркет",
+            //     options: state.search.market
+            //   },{
+            //   title: "Вопросы",
+            //   options: state.search.question
+            // }
+          ];
         },
         getSearchByName: state => name => {
           switch (name) {
@@ -251,8 +255,8 @@ export default {
           }
         },
         setSelectedResult(state, payload) {
-          console.log(payload);
-            state.SelectedResult = payload;
+          // console.log(payload);
+          state.SelectedResult = payload;
         },
         setSearch(state, Search) {
           switch (Search.source) {
@@ -277,19 +281,19 @@ export default {
             case "event":
               state.search.event.push(Search);
               break;
-            case 'users':
+            case "users":
               state.search.users.push(Search);
               break;
-            case 'report':
+            case "report":
               state.search.report.push(Search);
               break;
-            case 'sos':
+            case "sos":
               state.search.sos.push(Search);
               break;
-            case 'market':
+            case "market":
               state.search.market.push(Search);
               break;
-            case 'question':
+            case "question":
               state.search.question.push(Search);
               break;
             default:
@@ -319,22 +323,22 @@ export default {
             case "event":
               state.result.event = Results.results;
               break;
-            case 'users':
+            case "users":
               state.result.users = Results.results;
               break;
-            case 'report':
+            case "report":
               state.result.report = Results.results;
               break;
-            case 'sos':
+            case "sos":
               state.result.sos = Results.results;
               break;
-            case 'market':
+            case "market":
               state.result.market = Results.results;
               break;
-            case 'question':
+            case "question":
               state.result.question = Results.results;
               break;
-              default:
+            default:
               console.log("нет такого store.setResultByName");
           }
         }
@@ -354,10 +358,10 @@ export default {
           market: {},
           question: {}
         },
-        clearLayer: '',
+        clearLayer: "",
         bounds: "",
         select_borough: "",
-        clicked_db: {},
+        clicked_db: {}
         // actionSheetInfo: {
         //   title: "",
         //   adress: "",
@@ -371,35 +375,34 @@ export default {
       },
       mutations: {
         clearLayer(state, type) {
-          state.clearLayer = type
+          state.clearLayer = type;
         },
         setGeoJson(state, geojson) {
           switch (geojson.type_post) {
-            case 'now':
+            case "now":
               state.geoJson.now = geojson;
               break;
-            case 'users':
+            case "users":
               state.geoJson.users = geojson;
               break;
-            case 'event':
+            case "event":
               state.geoJson.event = geojson;
               break;
-            case 'report':
+            case "report":
               state.geoJson.report = geojson;
               break;
-            case 'sos':
+            case "sos":
               state.geoJson.sos = geojson;
               break;
-            case 'market':
+            case "market":
               state.geoJson.market = geojson;
               break;
-            case 'question':
+            case "question":
               state.geoJson.question = geojson;
               break;
             default:
               break;
           }
-          
         },
         createMap(state, bounds) {
           state.bounds = bounds;
@@ -411,7 +414,7 @@ export default {
           state.click_layer_id = layer_id;
         },
         set_select_borough(state, layer_id) {
-          console.log(layer_id);
+          // console.log(layer_id);
           state.select_borough = layer_id;
         },
         // set_actionSheetInfo(state, title) {
@@ -425,7 +428,7 @@ export default {
         // },
         set_clicked_db(state, payload) {
           state.clicked_db = {};
-          state.clicked_db = payload; 
+          state.clicked_db = payload;
         }
       }
     },
@@ -434,61 +437,104 @@ export default {
       strict: true,
       namespaced: true,
       state: {
-        token: localStorage.getItem('user-token') || '',
-        status: '',
+        token: localStorage.getItem("user-token") || "",
+        status: "",
         hasLoadedOnce: false
       },
       mutations: {
-        AUTH_REQUEST: (state) => {
-          state.status = 'loading'
+        AUTH_REQUEST: state => {
+          state.status = "loading";
         },
         AUTH_SUCCESS: (state, resp) => {
-          state.status = 'success'
-          state.token = resp.token
-          state.hasLoadedOnce = true
+          state.status = "success";
+          // state.token = resp.token;
+          state.hasLoadedOnce = true;
         },
-        AUTH_ERROR: (state) => {
-          state.status = 'error'
-          state.hasLoadedOnce = true
+        AUTH_ERROR: state => {
+          state.status = "error";
+          state.hasLoadedOnce = true;
         },
-        AUTH_LOGOUT: (state) => {
-          state.token = ''
+        AUTH_LOGOUT: state => {
+          state.token = "";
         }
       },
-        getters: {
-          isAuthenticated: state => !!state.token,
-          authStatus: state => state.status,
-        },
-        actions: {
-          AUTH_REQUEST: ({state, commit, dispatch}) => {
-            return new Promise((resolve, reject) => {
-              console.log(state);
-              commit('AUTH_REQUEST')
-              apiCall({url: 'auth', data: user, method: 'POST'})
-              .then(resp => {
-                localStorage.setItem('user-token', resp.token)
-                // Here set the header of your ajax library to the token value.
-                // example with axios
-                // axios.defaults.headers.common['Authorization'] = resp.token
-                commit('AUTH_SUCCESS', resp)
-                dispatch('USER_REQUEST')
-                resolve(resp)
+      getters: {
+        isAuthenticated: state => !!state.token,
+        authStatus: state => state.status
+      },
+      actions: {
+        AUTH_REQUEST: ({ state, commit, dispatch }, email) => {
+          return new Promise((resolve, reject) => {
+            console.log(window.location.href);
+
+            commit("AUTH_REQUEST");
+            auth
+              .signInWithEmailLink(email, window.location.href)
+              .then(function(result) {
+                // Clear the URL to remove the sign-in link parameters.
+                if (history && history.replaceState) {
+                  window.history.replaceState(
+                    {},
+                    document.title,
+                    window.location.href.split("?")[0]
+                  );
+                }
+                // Clear email from storage.
+                window.localStorage.removeItem("emailForSignIn");
+                // Signed-in user's information.
+                var user = result.user;
+                var isNewUser = result.additionalUserInfo.isNewUser;
+                console.log(result);
+                commit("AUTH_SUCCESS", result);
+                resolve(result);
               })
-              .catch(err => {
-                commit('AUTH_ERROR', err)
-                localStorage.removeItem('user-token')
-                reject(err)
-              })
-            })
+              .catch(function(error) {
+                // Handle Errors here.
+                var errorCode = error.code;
+                var errorMessage = error.message;
+                // [START_EXCLUDE]
+                // handleError(error);
+                console.log(error);
+                commit("AUTH_ERROR", error);
+                localStorage.removeItem("user-token");
+                reject(error);
+                // [END_EXCLUDE]
+              });
+          });
         },
-        AUTH_LOGOUT: ({commit, dispatch}) => {
-            return new Promise((resolve, reject) => {
-              commit('AUTH_LOGOUT')
-              localStorage.removeItem('user-token')
-              resolve()
-            })
-          }
+        AUTH_LOGOUT: ({ commit, dispatch }) => {
+          return new Promise((resolve, reject) => {
+            commit("AUTH_LOGOUT");
+            localStorage.removeItem("user-token");
+            resolve();
+          });
+        },
+        HANDLE_SIGN_IN: ({ commit, dispatch }) => {
+          return new Promise((resolve, reject) => {
+            if (auth.isSignInWithEmailLink(window.location.href)) {
+              console.log("window.location.href: " + window.location.href);
+              var email;
+              // var email = window.localStorage.getItem("emailForSignIn");
+              if (!email) {
+                var prefix = "email";
+
+                var desiredValue = window.location.href.match(
+                  new RegExp("[?&]" + prefix + ".*?=(.*?)[&#$]", "")
+                );
+                email = desiredValue && desiredValue[1];
+              }
+              // The client SDK will parse the code from the link for you.
+
+              if (email) {
+                console.log("email:" + email);
+
+                dispatch("AUTH_REQUEST", email);
+                resolve();
+              }
+            }
+          });
         }
+      }
     },
     db: {
       // VuexFire will check the type of the property to bind as an array or as
@@ -502,81 +548,63 @@ export default {
         report: [],
         sos: [],
         market: [],
-        question: []
+        question: [],
+        routes: []
       },
       getters: {
-        db_all: state => [...state.now, ...state.users,
-           ...state.event, ...state.report, ...state.sos,
-            ...state.market,...state.question],
+        db_all: state => [
+          ...state.now,
+          ...state.users,
+          ...state.event,
+          ...state.report,
+          ...state.sos,
+          ...state.market,
+          ...state.question,
+          ...state.routes
+        ],
         getDbData: state => type => {
-          switch (type) {
-            case 'now':
-                return [...state.now];
-            case 'users':
-                return [...state.users];
-            case 'event':
-                return [...state.event];
-            case 'report':
-                return [...state.report];
-            case 'sos':
-                return [...state.sos];
-            case 'market':
-                return [...state.market];
-            case 'question':
-                return [...state.question];
-            default:
-              console.log("getDbData не найден" + type);
-          }
+          return [...state[type]];
         }
       },
       actions: {
-        setNowRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('now', ref)
+        setNowRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("now", ref);
         }),
-        setUsersRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('users', ref)
+        setUsersRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("users", ref);
         }),
-        setEventRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('event', ref)
+        setEventRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("event", ref);
         }),
-        setReportRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('report', ref)
+        setReportRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("report", ref);
         }),
-        setSosRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('sos', ref)
+        setSosRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("sos", ref);
         }),
-        setMarketRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('market', ref)
+        setMarketRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("market", ref);
         }),
-        setQuestionRef: firebaseAction(({
-          bindFirebaseRef
-        }, ref) => {
-          bindFirebaseRef('question', ref)
+        setQuestionRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("question", ref);
+        }),
+        setRoutesRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("routes", ref);
         })
-      },
+      }
     },
     timeline: {
       strict: true,
       namespaced: true,
       state: {
         selected_items: [],
-        groups: [{
-            id: 'now',
+        groups: [
+          {
+            id: "now",
             visible: true,
-            content: ''
-        }],
+            content: ""
+          }
+        ],
         now: [],
         users: [],
         event: [],
@@ -605,203 +633,172 @@ export default {
       },
       getters: {
         items: state => {
-          return [...state.now, ...state.users, 
-            ...state.event, ...state.report,
-            ...state.sos, ...state.market,
-            ...state.question,]},
+          return [
+            ...state.now,
+            ...state.users,
+            ...state.event
+            // ...state.report,
+            // ...state.sos,
+            // ...state.market,
+            // ...state.question
+          ];
+        },
         invisible_items: state => {
-          return [...state.invisible.now, ...state.invisible.users, 
-            ...state.invisible.event, ...state.invisible.report,
-            ...state.invisible.sos, ...state.invisible.market,
-            ...state.invisible.question,]},
+          return [
+            ...state.invisible.now,
+            ...state.invisible.users,
+            ...state.invisible.event
+            // ...state.invisible.report,
+            // ...state.invisible.sos,
+            // ...state.invisible.market,
+            // ...state.invisible.question
+          ];
+        },
         visible_items: state => {
-          return [...state.visible.now, ...state.visible.users, 
-            ...state.visible.event, ...state.visible.report,
-            ...state.visible.sos, ...state.visible.market,
-            ...state.visible.question,]},
+          return [
+            ...state.visible.now,
+            ...state.visible.users,
+            ...state.visible.event
+            // ...state.visible.report,
+            // ...state.visible.sos,
+            // ...state.visible.market,
+            // ...state.visible.question
+          ];
+        }
       },
       mutations: {
-           set_selected_items (state, payload) {
-              state.selected_items = payload;
-           },
-           visible_group (state, payload) {
-            switch (payload.type) {
-              case 'now':
-                state.groups.splice(0, 1, { id: payload.type, visible: payload.visible, content: '' });
-                break;
-              case 'users':
-                state.groups.splice(1, 1, { id: payload.type, visible: payload.visible, content: '' });
-                break;
-              case 'event':
-                state.groups.splice(2, 1, { id: payload.type, visible: payload.visible, content: '' });
-                break;
-              case 'report':
-                state.groups.splice(3, 1, { id: payload.type, visible: payload.visible, content: '' });
-                break;
-              case 'sos':
-                state.groups.splice(4, 1, { id: payload.type, visible: payload.visible, content: '' });
-                break;
-              case 'market':
-                state.groups.splice(5, 1, { id: payload.type, visible: payload.visible, content: '' });
-                break;
-              case 'question':
-                state.groups.splice(6, 1, { id: payload.type, visible: payload.visible, content: '' });
-                break;
-              default:
-                break;
-            }
-
-            },
-           set(state, payload) {
-
-             switch (payload.group) {
-               case 'now':
-                 state.now.push(payload);
-                 break;
-               case 'users':
-                 state.users.push(payload);
-                 break;
-               case 'event':
-                 state.event.push(payload);
-                 break;
-               case 'report':
-                 state.report.push(payload);
-                 break;
-               case 'sos':
-                 state.sos.push(payload);
-                 break;
-               case 'market':
-                 state.market.push(payload);
-                 break;
-               case 'question':
-                 state.question.push(payload);
-                 break;
-               default:
-                 break;
-             }
-
-           },
-           set_visible(state, payload) {
-            console.log('set_visible' +JSON.stringify(payload));
-            
-            if(payload[0]){
-              payload.map(item => {
-             switch (item.type) {
-               case 'now':
-                 state.visible.now.push(item);
-                 break;
-               case 'users':
-                 state.visible.users.push(item);
-                 break;
-               case 'event':
-                 state.visible.event.push(item);
-                 break;
-               case 'report':
-                 state.visible.report.push(item);
-                 break;
-               case 'sos':
-                 state.visible.sos.push(item);
-                 break;
-               case 'market':
-                 state.visible.market.push(item);
-                 break;
-               case 'question':
-                 state.visible.question.push(item);
-                 break;
-               default:
-                 break;
-             }})
-            } else {
-               return
-             }
-
-           },
-           set_invisible(state, payload) {
-            if(payload[0]){
-              payload.map(item => {
-                switch (item.type) {
-               case 'now':
-                 state.invisible.now.push(item);
-                 break;
-               case 'users':
-                 state.invisible.users.push(item);
-                 break;
-               case 'event':
-                 state.invisible.event.push(item);
-                 break;
-               case 'report':
-                 state.invisible.report.push(item);
-                 break;
-               case 'sos':
-                 state.invisible.sos.push(item);
-                 break;
-               case 'market':
-                 state.invisible.market.push(item);
-                 break;
-               case 'question':
-                 state.invisible.question.push(item);
-                 break;
-               default:
-                 break;
-                }})
-              } else {
-                 return
-               }
-
-           },
-           clear(state, payload) {
-
-            switch (payload) {
-              case 'now':
-                state.now = [];
-                break;
-              case 'users':
-                state.users = [];
-                break;
-              case 'event':
-                state.event = [];
-                break;
-              case 'report':
-                state.report= [];
-                break;
-              case 'sos':
-                state.sos= [];
-                break;
-              case 'market':
-                state.market= [];
-                break;
-              case 'question':
-                state.question= [];
-                break;
-              default:
-                break;
-            }
-
-          },
-          clear_visible(state) {
-                state.visible.now= [];
-                state.visible.users= [];
-                state.visible.event= [];
-                state.visible.report= [];
-                state.visible.sos= [];
-                state.visible.market= [];
-                state.visible.question= [];
-          },
-          clear_invisible(state) {
-              state.invisible.now= [];
-              state.invisible.users= [];
-              state.invisible.event= [];
-              state.invisible.report= [];
-              state.invisible.sos= [];
-              state.invisible.market= [];
-              state.invisible.question= [];
+        set_selected_items(state, payload) {
+          state.selected_items = payload;
+        },
+        visible_group(state, payload) {
+          switch (payload.type) {
+            case "now":
+              state.groups.splice(0, 1, {
+                id: payload.type,
+                visible: payload.visible,
+                content: ""
+              });
+              break;
+            case "users":
+              state.groups.splice(1, 1, {
+                id: payload.type,
+                visible: payload.visible,
+                content: ""
+              });
+              break;
+            case "event":
+              state.groups.splice(2, 1, {
+                id: payload.type,
+                visible: payload.visible,
+                content: ""
+              });
+              break;
+            case "report":
+              state.groups.splice(3, 1, {
+                id: payload.type,
+                visible: payload.visible,
+                content: ""
+              });
+              break;
+            case "sos":
+              state.groups.splice(4, 1, {
+                id: payload.type,
+                visible: payload.visible,
+                content: ""
+              });
+              break;
+            case "market":
+              state.groups.splice(5, 1, {
+                id: payload.type,
+                visible: payload.visible,
+                content: ""
+              });
+              break;
+            case "question":
+              state.groups.splice(6, 1, {
+                id: payload.type,
+                visible: payload.visible,
+                content: ""
+              });
+              break;
+            default:
+              break;
           }
-         },
+        },
+        set(state, payload) {
+          state[payload.group].push(payload);
+        },
+        set_visible(state, payload) {
+          // console.log('set_visible' +JSON.stringify(payload));
+
+          if (payload[0]) {
+            payload.map(item => {
+              switch (item.type) {
+                case "now":
+                case "users":
+                case "event":
+                case "report":
+                case "sos":
+                case "market":
+                case "question":
+                  state.visible[item.type].push(item);
+                  break;
+                default:
+                  break;
+              }
+            });
+          } else {
+            return;
+          }
+        },
+        set_invisible(state, payload) {
+          if (payload[0]) {
+            payload.map(item => {
+              switch (item.type) {
+                case "now":
+                case "users":
+                case "event":
+                case "report":
+                case "sos":
+                case "market":
+                case "question":
+                  state.invisible[item.type].push(item);
+                  break;
+                default:
+                  break;
+              }
+            });
+          } else {
+            return;
+          }
+        },
+        clear(state, payload) {
+          state[payload] = [];
+        },
+        clear_visible(state) {
+          state.visible.now = [];
+          state.visible.users = [];
+          state.visible.event = [];
+          state.visible.report = [];
+          state.visible.sos = [];
+          state.visible.market = [];
+          state.visible.question = [];
+        },
+        clear_invisible(state) {
+          state.invisible.now = [];
+          state.invisible.users = [];
+          state.invisible.event = [];
+          state.invisible.report = [];
+          state.invisible.sos = [];
+          state.invisible.market = [];
+          state.invisible.question = [];
+        }
+      },
       actions: {
-           set ({commit}, payload){
-            commit('set', payload)
-           }
-         }
+        set({ commit }, payload) {
+          commit("set", payload);
+        }
+      }
     },
     feed: {
       // VuexFire will check the type of the property to bind as an array or as
@@ -818,61 +815,67 @@ export default {
         question: []
       },
       getters: {
-        feed_all: state => [...state.now, ...state.users,
-           ...state.event, ...state.report, ...state.sos,
-            ...state.market,...state.question],
+        feed_all: state => [
+          ...state.now,
+          ...state.users,
+          ...state.event,
+          ...state.report,
+          ...state.sos,
+          ...state.market,
+          ...state.question
+        ],
         feed_now: state => [...state.now]
-         },
+      },
       mutations: {
         clear(state, type) {
           switch (type) {
-            case 'now':
-            state.now = [];
-            break;
-            case 'users':
-            state.users = [];
-            break;
-            case 'event':
-            state.event = [];
-            break;
-            case 'report':
-            state.report = [];
-            break;
-            case 'sos':
-            state.sos = [];
-            break;
-            case 'market':
-            state.market = [];
-            break;
-            case 'question':
-            state.question = [];
-            break;
+            case "now":
+              state.now = [];
+              break;
+            case "users":
+              state.users = [];
+              break;
+            case "event":
+              state.event = [];
+              break;
+            case "report":
+              state.report = [];
+              break;
+            case "sos":
+              state.sos = [];
+              break;
+            case "market":
+              state.market = [];
+              break;
+            case "question":
+              state.question = [];
+              break;
             default:
               break;
           }
         },
         set(state, payload) {
           switch (payload.type) {
-            case 'now':
-              state.now= [];
+            case "now":
+              state.now = [];
               break;
-            case 'users':
-              state.users= [];
+            case "users":
+              state.users = [];
               break;
-            case 'event':
-              state.event= [];
+            case "event":
+              state.event = [];
               break;
-            case 'report':
-              state.report= [];
+            case "report":
+              state.report = [];
               break;
-            case 'sos':
-              state.sos= [];
+            case "sos":
+              state.sos = [];
               break;
-            case 'market':
-              state.market= [];
+            case "market":
+              state.market = [];
               break;
-            case 'question':
-              state.question= [];
+            case "question":
+              state.question = [];
               break;
             default:
               break;
@@ -880,8 +883,8 @@ export default {
         }
       },
       actions: {
-        set ({commit}, payload){
-          commit('set', payload)
+        set({ commit }, payload) {
+          commit("set", payload);
         }
       }
     }

@@ -2,17 +2,17 @@
   <v-ons-page :style="swipePosition">
     <!-- тулбар с названием таба вверху -->
     <custom-toolbar :style="swipeTheme" modifier="white-content">
-      <v-ons-toolbar-button slot="left" id="search-options" @click="searchOptionsVisible = true" modifier="white-content">
+      <!-- <v-ons-toolbar-button slot="left" id="search-options" @click="searchOptionsVisible = true" modifier="white-content">
          Новости <v-ons-icon v-if="md" icon="md-caret-down"></v-ons-icon>
         <span v-else>Поиск</span>
-      </v-ons-toolbar-button>
-      {{ title }} ddvxvf
+      </v-ons-toolbar-button> -->
+      {{ title }}
       <!-- кнопка вверху -->
-      <v-ons-toolbar-button slot="right" modifier="white-content"
+      <!-- <v-ons-toolbar-button slot="right" modifier="white-content"
         @click="$store.commit('splitter/toggle'); showTip(null, 'Проведите слправа на лево пальцем!')"
       >
         <v-ons-icon icon="ion-navicon, material:md-menu"></v-ons-icon>
-      </v-ons-toolbar-button>
+      </v-ons-toolbar-button> -->
     </custom-toolbar>
 <div class="page53">
     <v-ons-tabbar :style="swipePositionTabbar" position="bottom" modifier="autogrow white-content"
@@ -21,22 +21,22 @@
       :tabbar-style="swipeTheme"
       :tabs="tabs"
       :index.sync="index"
-      @postchange="showTip($event, 'Tip: Try swiping pages!');"
+      @postchange="showTip($event, 'Совет: Попробуй листать свайпом!');"
     >
 
 
     <!-- табы -->
       <v-ons-tab icon="ion-map, material:md-map"></v-ons-tab>
       <v-ons-tab icon="ion-ios-paper, material:md-collection-text"></v-ons-tab>
-      <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab>
-      <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab>
+      <!-- <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab>
+      <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab> -->
       <v-ons-tab icon="ion-search, material:md-search" @click="showTip(null, 'Click Search!'); $store.commit('search/open', true);"></v-ons-tab>
       <v-ons-tab icon="ion-navicon, material:md-menu" @click.prevent="$store.commit('splitter/toggle')"></v-ons-tab>
 
   </v-ons-tabbar>
 </div>
 
-      <v-ons-popover cancelable direction="down" cover-target
+      <!-- <v-ons-popover cancelable direction="down" cover-target
       target="#search-options"
       :visible.sync="searchOptionsVisible"
     >
@@ -47,9 +47,9 @@
           :key="label"
           :modifier="md ? 'nodivider' : 'longdivider'"
         >
-                  <!-- <label class="center" for="switch1">
+                  <label class="center" for="switch1">
           Switch ({{ switchOn ? 'on' : 'off' }})
-        </label> -->
+        </label> 
         <div class="right">
           <v-ons-switch :input-id=key>
           </v-ons-switch>
@@ -57,16 +57,16 @@
           <div class="center">{{ label }}</div>
         </v-ons-list-item>
       </v-ons-list>
-    </v-ons-popover>
+    </v-ons-popover> -->
   </v-ons-page>
 </template>
 
 <script>
 import Map from './pages/Map.vue';
 import Feed from './pages/Feed.vue';
-import Forms from './pages/Forms.vue';
-import Animations from './pages/Animations.vue';
-import Chat from './pages/Chat.vue';
+// import Forms from './pages/Forms.vue';
+// import Animations from './pages/Animations.vue';
+// import Chat from './pages/Chat.vue';
 import Search from './pages/Search.vue';
  
 // Just a linear interpolation formula
@@ -88,7 +88,7 @@ export default {
       topPosition: 0,
       tabs: [
         {
-          title: 'Map',
+          title: 'Карта',
           label: 'Map',
           icon: this.md ? null : 'ion-map',
           page: Map,
@@ -97,28 +97,30 @@ export default {
           top: -55 // Toolbar + Tabbar heights
         },
         {
+          title: 'Новости',
           label: 'Feed',
           icon: this.md ? null : 'ion-home',
           page: Feed,
-          theme: red
-        },
-        {
-          label: 'Forms',
-          icon: this.md ? null : 'ion-edit',
-          page: Forms,
-          theme: blue
-        },
-        {
-          label: 'Chat',
-          icon: this.md ? null : 'ion-chatboxes',
-          page: Chat,
           theme: purple
         },
+        // {
+        //   label: 'Forms',
+        //   icon: this.md ? null : 'ion-edit',
+        //   page: Forms,
+        //   theme: blue
+        // },
+        // {
+        //   label: 'Chat',
+        //   icon: this.md ? null : 'ion-chatboxes',
+        //   page: Chat,
+        //   theme: purple
+        // },
         {
+          title: 'Поиск',
           label: 'Search',
           icon: this.md ? null : 'ion-search',
           page: Search,
-          theme: purple
+          theme: blue
         }
       ]
     };
@@ -139,7 +141,7 @@ export default {
         this.showingTip = true;
         this.$ons.notification.toast({
           message,
-          buttonLabel: 'Shut up!',
+          buttonLabel: 'Понятно!',
           timeout: 2000
         }).then(i => {
           this.shutUp = i === 0;

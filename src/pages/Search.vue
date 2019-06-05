@@ -6,43 +6,67 @@
   </v-ons-row>
 
 <multiselect ref="multiselect" v-model="multiselect_input" :options="multiselect_options"
-:multiple="true" :ResetAfter="true" :taggable="true" @tag="addTag" group-values="options" group-label="title"
-tag-placeholder="Добавить новый тег" placeholder="Выберите или добавьте новый тег" track-by="name" label="name">
+:multiple="true" :ResetAfter="true" :taggable="true" @tag="addTag"
+ group-values="options" group-label="title"
+tag-placeholder="Добавить новый тег" placeholder="Выберите или добавьте новый тег"
+ selectLabel="Нажмите для выбора" deselectLabel="Нажмите для удаления выбора"
+ selectedLabel="Выбрано" track-by="name" label="name">
   <span slot="noResult">Oops! Ничего не найдено.</span>
 </multiselect>
 
 <v-ons-list>
-  <v-ons-row>
+  <v-ons-row v-show="multiselect_input[0]">
   <v-ons-col> <p></p></v-ons-col>
 
 </v-ons-row>
-        <v-ons-list-header>Поблизости</v-ons-list-header>
+        <!-- todo результаты поиска поблизости, если вкл геолок, поиск по радиусу 1-5км или по зуму карты? -->
+        <!-- <v-ons-list-header>Поблизости</v-ons-list-header>
       <v-ons-list-item modifier="chevron" tappable>
         <div class="left">
           <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon>
         </div>
-        просто текст</v-ons-list-item>
+        просто текст</v-ons-list-item> -->
 
+      <!-- результаты поиска по мастерским -->
+      <v-ons-list-header v-show="getResultByName('master')[0]">Мастерские</v-ons-list-header>
+      <v-ons-list-item v-for="master in getResultByName('master')"
+       :key="master.id" modifier="chevron"
+      tappable @click="setSelectedResult(master)">
+        <div class="left">
+          <img class="img-search-item__master" width="20" height="22" src="assets/img/master.svg">
+          <!-- <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon> -->
+        </div>
+        Название: {{master.name}} Адрес: {{master.address}}
+      </v-ons-list-item>
+
+      <!-- результаты поиска по магазинам -->
+      <v-ons-list-header v-show="getResultByName('shop')[0]">Магазины</v-ons-list-header>
+      <v-ons-list-item v-for="shop in getResultByName('shop')" :key="shop.id" modifier="chevron"
+      tappable @click="setSelectedResult(shop)">
+        <div class="left">
+          <img class="img-search-item__shop" width="20" height="22" src="assets/img/shop.svg">
+          <!-- <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon> -->
+        </div>
+        Название: {{shop.name}} Адрес: {{shop.address}}
+      </v-ons-list-item>
+
+      <!-- результаты поиска по районам -->
       <v-ons-list-header v-show="getResultByName('borough')[0]">Районы</v-ons-list-header>
       <v-ons-list-item v-for="borough in getResultByName('borough')"
        :key="borough.id" modifier="chevron"
       tappable @click="setSelectedResult(borough)">
         <div class="left">
-          <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon>
+          <img class="img-search-item__borough" width="20" height="22" src="assets/img/borough.svg">
+          <!-- <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon> -->
         </div>
-        {{borough.name}} район {{borough.id}}
+        {{borough.name}} район
       </v-ons-list-item>
 
-      <v-ons-list-header v-show="getResultByName('shop')[0]">Магазины</v-ons-list-header>
-      <v-ons-list-item v-for="shop in getResultByName('shop')" :key="shop.id" modifier="chevron"
-      tappable @click="setSelectedResult(shop)">
-        <div class="left">
-          <v-ons-icon icon="md-face" class="list-item__icon"></v-ons-icon>
-        </div>
-        Название:{{shop.name}} Адрес: {{shop.address}}
-      </v-ons-list-item>
-        <v-ons-list-header v-show="!(state_result.borough || state_result.shop)">Упс, кажется вы ничего не нашли</v-ons-list-header>
-
+      <!-- сообщение когда ничего не найдено -->
+      <div v-show="multiselect_input[0]">
+        <v-ons-list-header v-show="!getResultByName('master')[0]
+         && !getResultByName('shop')[0] && !getResultByName('borough')[0]">Упс, кажется вы ничего не нашли</v-ons-list-header>
+      </div>
 </v-ons-list>
   </v-ons-page>
 </template>
@@ -60,22 +84,6 @@ export default {
   components: { Multiselect },
   data() {
     return {
-      state_result: { 
-          borough: true,
-          shop: true,
-          master: true,
-          park: true,
-          roadbike: true,
-          easyroute: true,
-          route: true,
-          now: true,
-          event: true,
-          users: true,
-          report: true,
-          sos: true,
-          market: true,
-          question: true 
-      },
       // no_results: false,
       multiselect_input: [],
       componentResults: [],
@@ -94,34 +102,34 @@ export default {
           threshold: 0.5,
           keys: ["name", "source"]
         },
-        park: {
-          threshold: 0.4,
-          keys: ["name", "source"]
-        },
-        roadbike: {
-          threshold: 0.5,
-          keys: ["name", "source"]
-        },
-        now: {
-          threshold: 0.5,
-          keys: ["name", "source"]
-        },
-        users: {
-          threshold: 0.4,
-          keys: ["name", "source"]
-        },
-        sos: {
-          threshold: 0.5,
-          keys: ["name", "source"]
-        },
-        market: {
-          threshold: 0.5,
-          keys: ["name", "source"]
-        },
-        question: {
-          threshold: 0.5,
-          keys: ["name", "source"]
-        }
+        // park: {
+        //   threshold: 0.4,
+        //   keys: ["name", "source"]
+        // },
+        // roadbike: {
+        //   threshold: 0.5,
+        //   keys: ["name", "source"]
+        // },
+        // now: {
+        //   threshold: 0.5,
+        //   keys: ["name", "source"]
+        // },
+        // users: {
+        //   threshold: 0.4,
+        //   keys: ["name", "source"]
+        // },
+        // sos: {
+        //   threshold: 0.5,
+        //   keys: ["name", "source"]
+        // },
+        // market: {
+        //   threshold: 0.5,
+        //   keys: ["name", "source"]
+        // },
+        // question: {
+        //   threshold: 0.5,
+        //   keys: ["name", "source"]
+        // }
       }
     };
   },
@@ -162,7 +170,7 @@ export default {
       if (this.multiselect_input[0]) {
         this.fuseSearch('borough');
         this.fuseSearch('shop');
-
+        this.fuseSearch('master');
 
       }
     }
@@ -206,12 +214,11 @@ export default {
         this.getSearchByName(type),
         this.getOptionsFuse(type)
       ).then(results => {
-        console.log(type + JSON.stringify(results));
+        // console.log(type + JSON.stringify(results));
         if (results[0]) {
           this.setResultByName({ name: type, results: results });
         } else {
-            this.setResultByName({ name: type, results: [] });
-            this.setStateResult(type);  
+            this.setResultByName({ name: type, results: [] });  
           
         }
       });  
@@ -219,7 +226,7 @@ export default {
     getOptionsFuse(type) {
         switch (type) {
             case "borough":
-              return this.fuse_options.boroughs;
+              return this.fuse_options.borough;
             case "shop":
               return this.fuse_options.shop;
             case "master":
@@ -246,53 +253,10 @@ export default {
               console.log("нет такой getOptionsFuse");
           }   
     },
-    setStateResult(type) {
-        switch (type) {
-            case "borough":
-                this.state_result.borough = false;
-                break;
-            case "shop":
-                this.state_result.shop = false;
-                break;
-            case "master":
-                this.state_result.master = false;
-                break;
-            case "park":
-                this.state_result.park = false;
-                break;
-            case "roadbike":
-                this.state_result.roadbike = false;
-                break;
-            case "now":
-                this.state_result.now = false;
-                break;
-            case "event":
-                this.state_result.event = false;
-                break;
-            case 'users':
-                this.state_result.users = false;
-                break;
-            case 'report':
-                this.state_result.report = false;
-                break;
-            case 'sos':
-                this.state_result.sos = false;
-                break;
-            case 'market':
-                this.state_result.market = false;
-                break;
-            case 'question':
-                this.state_result.question = false;
-                break;
-            default:
-              console.log("нет такой setStateResult");
-          }   
-    },
     resetResults() {
+      this.setResultByName({ name: "master", results: [] });
       this.setResultByName({ name: "shop", results: [] });
       this.setResultByName({ name: "borough", results: [] });
-      this.state_result.shop = true;
-      this.state_result.borough = true;
     },
     ...mapMutations({
       setSearch: "search/setSearch",
