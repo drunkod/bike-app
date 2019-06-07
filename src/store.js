@@ -448,7 +448,7 @@ export default {
           state.token = "";
         },
         UPDATE_USER(state, { user }) {
-          Vue.set(state, "user", user);
+          state.user = user;
         },
         SET_USER(state, payload) {
           state.user = payload;
@@ -464,7 +464,13 @@ export default {
         },
         CLEAR_ERROR(state) {
           state.error = null;
-        }
+        },
+        CLEAR_USER(state) {
+          state.user = null;
+        },
+        CLEAR_PROFILE(state) {
+          state.userProfile = null;
+        },
       },
       getters: {
         isAuthenticated: state => !!state.token,

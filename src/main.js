@@ -22,6 +22,7 @@ import VueFuse from "vue-fuse";
 // import firebase from "firebase";
 // import "firebase/firestore";
 const {
+  auth,
   nowCollection,
   usersCollection,
   eventCollection,
@@ -86,6 +87,16 @@ new Vue({
         this.$store.dispatch("db/setQuestionRef", questionCollection);
         this.$store.dispatch("db/setRoutesRef", routesCollection);
       });
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        this.$store.commit("auth/UPDATE_USER", { user });
+        console.log("onAuthStateChanged>>>>>>>>>>>>");
+        // store.dispatch('fetchUserData')
+      } else {
+        this.$store.commit("auth/CLEAR_USER");
+        this.$store.commit("auth/CLEAR_PROFILE");
+      }
+    });
   }
 });
 
