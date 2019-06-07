@@ -1424,6 +1424,13 @@ export default {
           // this.showPopover('div.leaflet-pane.leaflet-overlay-pane', 'down', true);
        
       });
+      this_map.on('pm:', e => {
+          console.log(e);
+          
+          // this_map.removeLayer(e.layer);
+          // this.showPopover('div.leaflet-pane.leaflet-overlay-pane', 'down', true);
+       
+      });
   }
 };
 </script>

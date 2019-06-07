@@ -2,6 +2,7 @@
 import { vuexfireMutations, firestoreAction } from "vuexfire";
 // import { DataSet } from "vue2vis";
 const { auth, routesCollection } = require("./firebaseConfig.js");
+// root state commit("tabbar/set", 0, { root: true });
 export default {
   mutations: {
     ...vuexfireMutations
@@ -428,15 +429,15 @@ export default {
         token: localStorage.getItem("user-token") || "",
         status: "",
         hasLoadedOnce: false,
-        user: null
+        user: null,
+        userProfile: null
       },
       mutations: {
         AUTH_REQUEST: state => {
           state.status = "loading";
         },
-        AUTH_SUCCESS: (state, resp) => {
+        AUTH_SUCCESS: state => {
           state.status = "success";
-          state.user = resp.user;
           state.hasLoadedOnce = true;
         },
         AUTH_ERROR: state => {
@@ -445,6 +446,24 @@ export default {
         },
         AUTH_LOGOUT: state => {
           state.token = "";
+        },
+        UPDATE_USER(state, { user }) {
+          Vue.set(state, "user", user);
+        },
+        SET_USER(state, payload) {
+          state.user = payload;
+        },
+        SET_PROFILE(state, payload) {
+          state.userProfile = payload;
+        },
+        SET_LOADING(state, resp) {
+          state.loading = resp;
+        },
+        SET_ERROR(state, resp) {
+          state.error = resp;
+        },
+        CLEAR_ERROR(state) {
+          state.error = null;
         }
       },
       getters: {
@@ -470,10 +489,15 @@ export default {
                 }
 
                 // Signed-in user's information.
-                var user = result.user;
+                const newUser = {
+                  id: result.user.uid
+                };
                 var isNewUser = result.additionalUserInfo.isNewUser;
                 console.log(result);
                 commit("AUTH_SUCCESS", result);
+                commit("SET_USER", newUser);
+                commit("tabbar/set", 0, { root: true });
+                dispatch("SET_CLAIMS");
                 resolve(result);
               })
               .catch(function(error) {
@@ -484,7 +508,6 @@ export default {
                 // handleError(error);
                 console.log(error);
                 commit("AUTH_ERROR", error);
-                localStorage.removeItem("user-token");
                 reject(error);
                 // [END_EXCLUDE]
               });
@@ -493,8 +516,28 @@ export default {
         AUTH_LOGOUT: ({ commit, dispatch }) => {
           return new Promise((resolve, reject) => {
             commit("AUTH_LOGOUT");
-            localStorage.removeItem("user-token");
             resolve();
+          });
+        },
+        SET_CLAIMS: ({ commit, dispatch }) => {
+          return new Promise((resolve, reject) => {
+            auth.currentUser
+              .getIdTokenResult()
+              .then(idTokenResult => {
+                // Confirm the user is an Admin.
+                if (!!idTokenResult.claims) {
+                  // Show admin UI.
+                  let userProfile = idTokenResult.claims;
+                  commit("SET_PROFILE", userProfile);
+                  resolve(userProfile);
+                } else {
+                  // Show regular user UI.
+                }
+              })
+              .catch(error => {
+                console.log(error);
+                reject(error);
+              });
           });
         },
         HANDLE_SIGN_IN: ({ commit, dispatch }) => {
