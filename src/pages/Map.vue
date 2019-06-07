@@ -50,28 +50,39 @@
     </v-ons-dialog>-->
 
     <v-ons-alert-dialog modifier="rowfooter" :visible.sync="alertDialog1Visible">
-      <span slot="title">Опишите маршрут</span>
-      <p style="text-align: center">Ваш любимый маршрут в пределах города</p>
+      <span slot="title">Опишите городской маршрут</span>
+<div v-if="selected_type_routes === 0"><p style="text-align: center">Выберите пункт куда катаетесь (направление, цель)</p></div>
+<div v-else-if="selected_regularity === 0"><p style="text-align: center">Выберите пункт как часто катаетесь (регулярность)</p></div>
+<div v-else><p style="text-align: center">Нажмите сохранить или отменить для удаления нарисованного маршрута</p></div>       
       <v-ons-list>
         <v-ons-list-item>
           <div class="center">
-            <v-ons-select style="width: 100%" v-model="selectedItem">
-              <option :required="true" v-for="item in items" :value="item.value">
-                <v-ons-icon icon="fa-file">{{ item.text }}</v-ons-icon>
+            <v-ons-select style="width: 100%" v-model="selected_type_routes">
+              <option :required="true" v-for="type_route in type_routes" :value="type_route.id" :key="type_route.id">
+                {{ type_route.text }}
               </option>
             </v-ons-select>
           </div>
         </v-ons-list-item>
         <v-ons-list-item>
           <div class="center">
-            <v-ons-icon icon="fa-file"></v-ons-icon>
-            {{ selectedItem }} is awesome!
+            <v-ons-select style="width: 100%" v-model="selected_regularity">
+              <option :required="true" v-for="regular in regularity" :value="regular.id" :key="regular.id">
+                {{ regular.text }}
+              </option>
+            </v-ons-select>
+          </div>
+        </v-ons-list-item>
+        <v-ons-list-item>
+          <div class="center">
+            <div v-if="!(selected_type_routes === 0 || selected_regularity === 0)">{{ selected_text_regularity }} я катаюсь {{ selected_text_routes }} по любимому городскому маршруту.</div>
+            
           </div>
         </v-ons-list-item>
       </v-ons-list>
       <template slot="footer">
         <div class="alert-dialog-button">
-          <v-ons-button @click="save_user_input_geojson(); alertDialog1Visible = false;" :disabled="selectedItem === 'Select'" modifier="quiet">Сохранить</v-ons-button>
+          <v-ons-button @click="save_user_input_geojson(); alertDialog1Visible = false;" :disabled="selected_type_routes === 0 || selected_regularity === 0" modifier="quiet">Сохранить</v-ons-button>
           <v-ons-button @click="user_input_geojson = null; alertDialog1Visible = false;" modifier="quiet">Отмена</v-ons-button>
         </div>
       </template>
@@ -224,18 +235,32 @@ var routeColors = {
 export default {
   data() {
     return {
-            items: [
-        { text: 'Выберите тип маршрута', value: 'Select' },
-        { text: 'На учебу', value: 'study' },
-        { text: 'На работу', value: 'work' },
-        { text: 'В магазин', value: 'shop' },
-        { text: 'В парк', value: 'park' },
-        { text: 'В кино', value: 'cinema' },
+      // select input
+      type_routes: [
+        { text: 'Выберите куда', value: 'Select', id: 0 },
+        { text: 'На учебу', value: 'study', id: 1 },
+        { text: 'На работу', value: 'work', id: 2 },
+        { text: 'В магазин', value: 'shop', id: 3 },
+        { text: 'В парк', value: 'park', id: 4 },
+        { text: 'В кино', value: 'cinema', id: 5 },
         
-        { text: 'Прогулка', value: 'walk' }
+        { text: 'На прогулку', value: 'walk', id: 6 },
+        { text: 'В лесной бор', value: 'forest', id: 7 },
+        { text: 'На пляж', value: 'beach', id: 8 },
+        { text: 'На тренировку', value: 'training', id: 9 },
+        { text: 'Другое', value: 'other', id: 10 }
       ],
-      selectedItem: 'Select',
+      selected_type_routes: 0,
+      regularity: [
+        { text: 'Выберите как часто', value: 'Select', id: 0 },
+        { text: 'Каждый день', value: 'everyday', id: 1 },
+        { text: 'Пару раз в неделю', value: 'week', id: 2 },
+        { text: 'Каждые выходные', value: 'weekend', id: 3 },
+        { text: 'Пару раз в месяц', value: 'month', id: 4 }
+      ],
+      selected_regularity: 0,
       alertDialog1Visible: false,
+      // map
       osm: null,
       osmb: null,
       osmhill: null,
@@ -511,6 +536,19 @@ export default {
     select_borough: function() {
       console.log("setStyle1");
       return this.$store.state.map.select_borough;
+    },
+    // select input
+    selected_text_routes() {
+            return this.type_routes[this.selected_type_routes].text.toLowerCase();
+    },
+    selected_value_routes() {
+            return this.type_routes[this.selected_type_routes].value;
+    },
+    selected_text_regularity() {
+            return this.regularity[this.selected_regularity].text;
+    },
+    selected_value_regularity() {
+            return this.regularity[this.selected_regularity].value;
     }
   },
   methods: {
@@ -529,7 +567,7 @@ export default {
     save_user_input_geojson() {
       this.user_input_geojson.geojson.properties.type = this.selectedItem;
        this.dbSave(this.user_input_geojson).then(()=>{
-         this.$ons.notification.toast('Спасибо! ваш маршрут сохранен)', { timeout: 1000, animation: 'fall' })
+        this.$ons.notification.toast('Спасибо! Ваш маршрут сохранен.', { timeout: 2000 })
        });
 
     },
