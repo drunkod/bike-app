@@ -412,31 +412,31 @@ export default {
     //следим за изменениями в store.db
     db_now: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('now'));
+      this.setGeoJson(this.geoJson_Point_fromDb('now'));
     },
     db_users: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('users'));
+      this.setGeoJson(this.geoJson_Point_fromDb('users'));
     },
     db_event: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('event'));
+      this.setGeoJson(this.geoJson_Point_fromDb('event'));
     },
     db_report: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('report'));
+      this.setGeoJson(this.geoJson_Point_fromDb('report'));
     },
     db_sos: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('sos'));
+      this.setGeoJson(this.geoJson_Point_fromDb('sos'));
     },
     db_market: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('market'));
+      this.setGeoJson(this.geoJson_Point_fromDb('market'));
     },
     db_question: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('question'));
+      this.setGeoJson(this.geoJson_Point_fromDb('question'));
     },
     
     db_routes: function() {
@@ -691,7 +691,7 @@ export default {
         'pane_' + feature.properties.item.type + 
         '_'+ feature.properties.item.tst.time_stamp)
     },
-    geoJson_fromDb(type) {
+    geoJson_Point_fromDb(type) {
           
           const geoJsonFunc = function(item) {
             return {
