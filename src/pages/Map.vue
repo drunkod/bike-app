@@ -708,6 +708,28 @@ export default {
                 "features": this.getDbData(type).map(geoJsonFunc)
             }
     },
+    geoJson_LineString_fromDb(type) {
+          
+          const geoJsonFunc = function({geojson, about, type, user}) {
+            return {
+              "type": "Feature",
+              "properties": {
+                "type": type,
+                "about": about,
+                "user_name": user.first_name
+              },
+              "geometry": {
+                "type": "LineString",
+                "coordinates": [...this.returnCoordinates(geojson.geometry.coordinates)]
+              }
+            }
+          }; 
+            return {
+                "type_post": type,
+                "type": "FeatureCollection",
+                "features": this.getDbData(type).map(geoJsonFunc)
+            }
+    },
     initMap() {
       /* Overlay Layers */
 

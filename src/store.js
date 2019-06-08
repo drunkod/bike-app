@@ -470,14 +470,21 @@ export default {
         },
         CLEAR_PROFILE(state) {
           state.userProfile = null;
-        },
+        }
       },
       getters: {
         isAuthenticated: state => !!state.user,
         authStatus: state => state.status,
-        user: state => { 
+        user: state => {
           let { displayName, photoURL, uid } = state.user;
-          return { first_name: displayName.split(' ')[0], last_name: displayName.split(' ')[1], photo_url: photoURL, id: uid.split('|')[1], type_social: uid.split('|')[0]}}
+          return {
+            first_name: displayName.split(" ")[0],
+            last_name: displayName.split(" ")[1],
+            photo_url: photoURL,
+            id: uid.split("|")[1],
+            type_social: uid.split("|")[0]
+          };
+        }
       },
       actions: {
         AUTH_REQUEST: ({ state, commit, dispatch }, email) => {
@@ -599,8 +606,8 @@ export default {
           ...state.report,
           ...state.sos,
           ...state.market,
-          ...state.question,
-          ...state.routes
+          ...state.question
+          // ...state.routes
         ],
         getDbData: state => type => {
           return [...state[type]];
