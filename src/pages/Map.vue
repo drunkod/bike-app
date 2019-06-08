@@ -523,7 +523,8 @@ export default {
       selected_items: state => state.timeline.selected_items      
       }),
     ...mapGetters({
-      getDbData: "db/getDbData", 
+      getDbData: "db/getDbData",
+      getUserData: "auth/user",
       invisible_items: "timeline/invisible_items",
       visible_items: "timeline/visible_items",
       }),
@@ -549,6 +550,22 @@ export default {
     },
     selected_value_regularity() {
             return this.regularity[this.selected_regularity].value;
+    },
+    // geojson
+      
+    geojson_data() {
+      //todo geohash
+      return {
+        tst: {
+          create: new Date(),
+          time_stamp: new Date().getTime()
+        },
+        geojson: this.user_input_geojson,
+        hashtags: ['chelyabinsk','city', this.selected_value_routes, this.selected_value_regularity],
+        about: `${this.selected_text_regularity} я катаюсь ${this.selected_text_routes} по любимому городскому маршруту.`,
+        type: 'routes',
+        user: this.getUserData
+      }
     }
   },
   methods: {
@@ -564,23 +581,23 @@ export default {
       timelineSet: "timeline/set",
       dbSave: "db/saveUserGeojson"
     }),
+    //geojson
     save_user_input_geojson() {
-      this.user_input_geojson.geojson.properties.type = this.selectedItem;
-       this.dbSave(this.user_input_geojson).then(()=>{
+      
+       this.dbSave(this.geojson_data).then(()=>{
         this.$ons.notification.toast('Спасибо! Ваш маршрут сохранен.', { timeout: 2000 })
        });
 
     },
     set_user_input_geojson({geojson,properties,type,geometry}) {
       this.user_input_geojson = 
-      {
-          type: 'routes',
-        uid: '12345',
-        geojson: { properties, type, 
-        geometry:{ coordinates: 
-        [...this.changeCoordinates(geometry.coordinates)], 
-        type: geometry.type}}
-      }
+      { properties,
+       type, 
+        geometry:{ 
+        coordinates: [...this.changeCoordinates(geometry.coordinates)], 
+        type: geometry.type }
+        }
+    
     },
     changeCoordinates(arr){
       return arr.map((n) =>{
@@ -592,6 +609,8 @@ export default {
         return [n.lat, n.long]
       })
     },
+
+
     getIconUrl(type){
         switch (type) {
             case 'now':
