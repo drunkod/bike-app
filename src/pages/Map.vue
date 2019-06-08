@@ -526,6 +526,7 @@ export default {
       selected_items: state => state.timeline.selected_items      
       }),
     ...mapGetters({
+      isAuthenticated: "auth/isAuthenticated",
       getDbData: "db/getDbData",
       getUserData: "auth/user",
       invisible_items: "timeline/invisible_items",
@@ -913,10 +914,13 @@ export default {
       });
       this.layerControl.addTo(this.$refs.map.mapObject);
       // init leaflet pm
-      this.$refs.map.mapObject.pm.addControls({
+      if (this.isAuthenticated) {
+        this.$refs.map.mapObject.pm.addControls({
         position: 'topleft',
         drawCircle: false,
       });
+      }
+
     },
     addClusterLayer(Layer) {
       this.markers.addLayer(Layer);
