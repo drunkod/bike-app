@@ -404,10 +404,10 @@ export default {
       console.log("change_geojson_routes");
         this.addMap(this.geojson_routes);
     },
-    geojson_my_routes: function() {
-      console.log("change_geojson_my_routes");
-        this.addMap(this.geojson_my_routes);
-    },
+    // geojson_my_routes: function() {
+    //   console.log("change_geojson_my_routes");
+    //     this.addMap(this.geojson_my_routes);
+    // },
 
     //следим за изменениями в store.db
     db_now: function() {
@@ -441,13 +441,13 @@ export default {
     
     db_routes: function() {
       console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('routes'));
+      this.setGeoJson(this.geoJson_LineString_fromDb('routes'));
     },
     
-    db_my_routes: function() {
-      console.log("setGeoJson");
-      this.setGeoJson(this.geoJson_fromDb('my_routes'));
-    },
+    // db_my_routes: function() {
+    //   console.log("setGeoJson");
+    //   this.setGeoJson(this.geoJson_LineString_fromDb('my_routes'));
+    // },
     select_borough: function() {
       // console.log("setStyle" + this.select_borough);
       if (this.select_borough) {
@@ -510,6 +510,7 @@ export default {
       geojson_sos: state => state.map.geoJson.sos,
       geojson_market: state => state.map.geoJson.market,
       geojson_question: state => state.map.geoJson.question,
+      geojson_routes: state => state.map.geoJson.routes,
       geojson_my_routes: state => state.map.geoJson.my_routes,
       db_now: state => state.db.now,       
       db_users: state => state.db.users,
@@ -517,7 +518,9 @@ export default {
       db_report: state => state.db.report,       
       db_sos: state => state.db.sos,       
       db_market: state => state.db.market,       
-      db_question: state => state.db.question,       
+      db_question: state => state.db.question,
+      db_routes: state => state.db.routes,
+      db_my_routes: state => state.db.my_routes,       
       // selected_geojson_now: state => state.map.SelectedGeoJson.now, 
       clicked_db: state => state.map.clicked_db,
       selected_items: state => state.timeline.selected_items      
@@ -710,13 +713,14 @@ export default {
     },
     geoJson_LineString_fromDb(type) {
           
-          const geoJsonFunc = function({geojson, about, type, user}) {
+          const geoJsonFunc = ({geojson, about, type, user}) => {
             return {
               "type": "Feature",
               "properties": {
                 "type": type,
                 "about": about,
-                "user_name": user.first_name
+                "user_name": user.first_name,
+                "route_id": 1
               },
               "geometry": {
                 "type": "LineString",
@@ -735,7 +739,7 @@ export default {
 
       /* Подсветка под маркером */
       this.highlight = L.geoJson(null);
-
+      /* static layers*/
       this.boroughs_map = this.boroughs(null);
       axios.get(boroughsGeojson).then(response => {
         this.boroughs_map.addData(response.data);
@@ -769,6 +773,8 @@ export default {
       axios.get(parkGeojson).then(response => {
         this.park_map.addData(response.data);
       });
+
+      /* online layers*/
       this.nowLayer = L.geoJson(null);
       this.now_map = this.setOnlineGeoJsonData(null);
       // this.addMap('now');
@@ -1280,7 +1286,7 @@ export default {
               }
             },
             mouseout: function(e) {
-              this_vue.route_map.resetStyle(e.target);
+              this_vue.routes_map.resetStyle(e.target);
             }
           });
         }

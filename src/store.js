@@ -357,7 +357,8 @@ export default {
           report: {},
           sos: {},
           market: {},
-          question: {}
+          question: {},
+          routes:{}
         },
         clearLayer: "",
         bounds: "",
@@ -387,6 +388,7 @@ export default {
             case "sos":
             case "market":
             case "question":
+            case "routes":  
               state.geoJson[geojson.type_post] = geojson;
               break;
             default:
@@ -426,7 +428,7 @@ export default {
       strict: true,
       namespaced: true,
       state: {
-        token: localStorage.getItem("user-token") || "",
+        // token: localStorage.getItem("user-token") || "",
         status: "",
         hasLoadedOnce: false,
         user: null,
@@ -476,7 +478,8 @@ export default {
         isAuthenticated: state => !!state.user,
         authStatus: state => state.status,
         user: state => {
-          let { displayName, photoURL, uid } = state.user;
+          if (!!state.user) {
+                      let { displayName, photoURL, uid } = state.user;
           return {
             first_name: displayName.split(" ")[0],
             last_name: displayName.split(" ")[1],
@@ -484,6 +487,10 @@ export default {
             id: uid.split("|")[1],
             type_social: uid.split("|")[0]
           };
+          } else {
+            return null;
+          }
+
         }
       },
       actions: {
