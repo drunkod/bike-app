@@ -310,6 +310,17 @@ export default {
     };
   },
   watch: {
+        isAuthenticated: function() {
+      if (this.isAuthenticated) {
+          this.$refs.map.mapObject.pm.addControls({
+          position: 'topleft',
+          drawCircle: false,
+        });
+        }else{
+          this.$refs.map.mapObject.pm.removeControl()
+        }
+    }, 
+            
     selected_items: function() {
       if(!this.selected_items[0]){
         this.clearHighlight()
@@ -914,12 +925,7 @@ export default {
       });
       this.layerControl.addTo(this.$refs.map.mapObject);
       // init leaflet pm
-      if (this.isAuthenticated) {
-        this.$refs.map.mapObject.pm.addControls({
-        position: 'topleft',
-        drawCircle: false,
-      });
-      }
+
 
     },
     addClusterLayer(Layer) {
@@ -1454,6 +1460,11 @@ export default {
             this_map.dragging.disable();
           }
       });
+     
+          console.log("this.isAuthenticated" + this.isAuthenticated);
+      
+
+    
       // listen to vertexes being added to currently drawn layer (called workingLayer)
       this_map.on('pm:drawstart', ({ workingLayer }) => {
         workingLayer.on('pm:vertexadded', e => {

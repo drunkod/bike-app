@@ -358,7 +358,7 @@ export default {
           sos: {},
           market: {},
           question: {},
-          routes:{}
+          routes: {}
         },
         clearLayer: "",
         bounds: "",
@@ -388,7 +388,7 @@ export default {
             case "sos":
             case "market":
             case "question":
-            case "routes":  
+            case "routes":
               state.geoJson[geojson.type_post] = geojson;
               break;
             default:
@@ -479,18 +479,17 @@ export default {
         authStatus: state => state.status,
         user: state => {
           if (!!state.user) {
-                      let { displayName, photoURL, uid } = state.user;
-          return {
-            first_name: displayName.split(" ")[0],
-            last_name: displayName.split(" ")[1],
-            photo_url: photoURL,
-            id: uid.split("|")[1],
-            type_social: uid.split("|")[0]
-          };
+            let { displayName, photoURL, uid } = state.user;
+            return {
+              first_name: displayName.split(" ")[0],
+              last_name: displayName.split(" ")[1],
+              photo_url: photoURL,
+              id: uid.split("|")[1],
+              type_social: uid.split("|")[0]
+            };
           } else {
             return null;
           }
-
         }
       },
       actions: {
@@ -512,15 +511,14 @@ export default {
                 }
 
                 // Signed-in user's information.
-                const newUser = {
-                  id: result.user.uid
-                };
+                const newUser = result.user;
+
                 var isNewUser = result.additionalUserInfo.isNewUser;
                 console.log(result);
                 commit("AUTH_SUCCESS", result);
                 commit("SET_USER", newUser);
                 commit("tabbar/set", 0, { root: true });
-                dispatch("SET_CLAIMS");
+                // dispatch("SET_CLAIMS");
                 resolve(result);
               })
               .catch(function(error) {
@@ -542,27 +540,27 @@ export default {
             resolve();
           });
         },
-        SET_CLAIMS: ({ commit, dispatch }) => {
-          return new Promise((resolve, reject) => {
-            auth.currentUser
-              .getIdTokenResult()
-              .then(idTokenResult => {
-                // Confirm the user is an Admin.
-                if (!!idTokenResult.claims) {
-                  // Show admin UI.
-                  let userProfile = idTokenResult.claims;
-                  commit("SET_PROFILE", userProfile);
-                  resolve(userProfile);
-                } else {
-                  // Show regular user UI.
-                }
-              })
-              .catch(error => {
-                console.log(error);
-                reject(error);
-              });
-          });
-        },
+        // SET_CLAIMS: ({ commit, dispatch }) => {
+        //   return new Promise((resolve, reject) => {
+        //     auth.currentUser
+        //       .getIdTokenResult()
+        //       .then(idTokenResult => {
+        //         // Confirm the user is an Admin.
+        //         if (!!idTokenResult.claims) {
+        //           // Show admin UI.
+        //           let userProfile = idTokenResult.claims;
+        //           commit("SET_PROFILE", userProfile);
+        //           resolve(userProfile);
+        //         } else {
+        //           // Show regular user UI.
+        //         }
+        //       })
+        //       .catch(error => {
+        //         console.log(error);
+        //         reject(error);
+        //       });
+        //   });
+        // },
         HANDLE_SIGN_IN: ({ commit, dispatch }) => {
           return new Promise((resolve, reject) => {
             if (auth.isSignInWithEmailLink(window.location.href)) {
