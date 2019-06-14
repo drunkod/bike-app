@@ -432,7 +432,8 @@ export default {
         status: "",
         hasLoadedOnce: false,
         user: null,
-        userProfile: null
+        userProfile: null,
+        bot_topic: null
       },
       mutations: {
         AUTH_REQUEST: state => {
@@ -472,6 +473,9 @@ export default {
         },
         CLEAR_PROFILE(state) {
           state.userProfile = null;
+        },
+        SetbotTopic(state, payload) {
+          state.bot_topic = payload;
         }
       },
       getters: {
@@ -489,6 +493,13 @@ export default {
             };
           } else {
             return null;
+          }
+        },
+        GetbotTopic: state => {
+          if (!!state.bot_topic) {
+            return state.bot_topic;
+          } else {
+            return 0;
           }
         }
       },
@@ -567,20 +578,27 @@ export default {
               console.log("window.location.href: " + window.location.href);
               var email;
               // var email = window.localStorage.getItem("emailForSignIn");
-              if (!email) {
-                var prefix = "email";
 
-                var desiredValue = window.location.href.match(
-                  new RegExp("[?&]" + prefix + ".*?=(.*?)[&#$]", "")
-                );
-                email = desiredValue && desiredValue[1];
-              }
+              var prefix = "email";
+
+              var desiredValue = window.location.href.match(
+                new RegExp("[?&]" + prefix + ".*?=(.*?)[&#$]", "")
+              );
+              email = desiredValue && desiredValue[1];
+
+              prefix = "topic";
+              var topic;
+              desiredValue = window.location.href.match(
+                new RegExp("[?&]" + prefix + ".*?=(.*?)[&#$]", "")
+              );
+              topic = desiredValue && desiredValue[1];
               // The client SDK will parse the code from the link for you.
 
               if (email) {
                 console.log("email:" + email);
 
                 dispatch("AUTH_REQUEST", email);
+                commit("SetbotTopic", topic);
                 resolve();
               }
             }

@@ -537,6 +537,7 @@ export default {
       selected_items: state => state.timeline.selected_items      
       }),
     ...mapGetters({
+      botTopic: "auth/GetbotTopic",
       isAuthenticated: "auth/isAuthenticated",
       getDbData: "db/getDbData",
       getUserData: "auth/user",
@@ -579,12 +580,14 @@ export default {
         hashtags: ['chelyabinsk','city', this.selected_value_routes, this.selected_value_regularity],
         about: `${this.selected_text_regularity} я катаюсь ${this.selected_text_routes} по любимому городскому маршруту.`,
         type: 'routes',
-        user: this.getUserData
+        user: this.getUserData,
+        bot_topic: this.botTopic
       }
     }
   },
   methods: {
     ...mapMutations({
+      SetbotTopic: "auth/SetbotTopic",
       setGeoJson:"map/setGeoJson",
       setSearch: "search/setSearch",
       timelineVisibleGroup: "timeline/visible_group",
@@ -600,7 +603,8 @@ export default {
     save_user_input_geojson() {
       
        this.dbSave(this.geojson_data).then(()=>{
-        this.$ons.notification.toast('Спасибо! Ваш маршрут сохранен.', { timeout: 2000 })
+        this.$ons.notification.toast('Спасибо! Ваш маршрут сохранен.', { timeout: 2000 });
+        this.SetbotTopic(0)
        });
 
     },

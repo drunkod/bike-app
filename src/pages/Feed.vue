@@ -175,10 +175,20 @@ export default {
                   <div class="card__footer__users">
                     <div v-for="(user, key) of post.likes" :key="user.id + key">
                       <div class="author" v-if="user.author">
-                      <img class="list-item--material__thumbnail" :src="user.photo_url" title="автор">
+                        <div v-if="user.photo_64">
+                      <img class="list-item--material__thumbnail" :src="user.photo_64" title="автор">
+                        </div>
+                        <div v-else>
+                        <img class="list-item--material__thumbnail" :src="user.photo_url" title="автор">
+                        </div>
                       </div>
                       <div class="like" v-else>
-                      <img class="list-item--material__thumbnail" :src="user.photo_url" >
+                        <div v-if="user.photo_64">
+                      <img class="list-item--material__thumbnail" :src="user.photo_64" title="автор">
+                        </div>
+                        <div v-else>
+                        <img class="list-item--material__thumbnail" :src="user.photo_url" title="автор">
+                        </div>
                       </div>
                       <!-- <img class="list-item--material__thumbnail" :src="user.photo_url" >
                       <img class="list-item--material__thumbnail" :src="user.photo_url" >
