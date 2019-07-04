@@ -7,7 +7,7 @@ import "../node_modules/leaflet/dist/leaflet.css";
 import "../node_modules/leaflet-fullscreen/dist/leaflet.fullscreen.css";
 // import '../src/assets/js/moment-ru.js';
 import "../src/assets/css/leaflet.groupedlayercontrol.css";
-require("vue-tour/dist/vue-tour.css");
+
 import Vue from "vue";
 import Vuex from "vuex";
 import VueOnsen from "vue-onsenui";

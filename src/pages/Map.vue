@@ -1,4 +1,5 @@
 <template>
+<div>
   <v-ons-page>
     <div id="map" style="height: 100%;">
       <v-map
@@ -15,9 +16,11 @@
         :bounds="bounds"
       >
         <v-tilelayer :url="url" :attribution="attribution"></v-tilelayer>
+      
       </v-map>
-    </div>
 
+    </div>
+    
     <!-- <v-ons-dialog
       cancelable
       :visible.sync="popoverVisible"
@@ -87,7 +90,11 @@
         </div>
       </template>
     </v-ons-alert-dialog>
+    
   </v-ons-page>
+
+  
+  </div>
 </template>
 
 <script>
@@ -318,7 +325,7 @@ export default {
           drawCircle: false,
         });
           this.setTab(0);
-          this.$refs.map.mapObject.toggleFullscreen();        
+          this.$tours['TourAddRoute'].start();        
         } else {
           this.$refs.map.mapObject.pm.removeControl()
         }
@@ -1459,12 +1466,14 @@ export default {
       //map.addControl(new L.Control.Fullscreen());
       var this_map = this.$refs.map.mapObject;
       // console.log(this_map);
-      this_map.on('fullscreenchange', function () {
+      
+      this_map.on('fullscreenchange', () => {
           if (this_map.isFullscreen()) {
             this_map.dragging.enable();
               console.log('entered fullscreen');
           } else {
               console.log('exited fullscreen');
+              this.$tours['TourAddRoute'].start();
             this_map.dragging.disable();
           }
       });
@@ -1508,6 +1517,7 @@ export default {
 @import "leaflet.markercluster/dist/MarkerCluster.css";
 @import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 @import "leaflet.pm/dist/leaflet.pm.css";
+@import "vue-tour/dist/vue-tour.css";
 </style>
 
 <style scoped>
