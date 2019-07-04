@@ -7,7 +7,7 @@ import "../node_modules/leaflet/dist/leaflet.css";
 import "../node_modules/leaflet-fullscreen/dist/leaflet.fullscreen.css";
 // import '../src/assets/js/moment-ru.js';
 import "../src/assets/css/leaflet.groupedlayercontrol.css";
-
+require("vue-tour/dist/vue-tour.css");
 import Vue from "vue";
 import Vuex from "vuex";
 import VueOnsen from "vue-onsenui";
@@ -18,6 +18,7 @@ import AppNavigator from "./AppNavigator.vue";
 import Vue2Leaflet from "vue2-leaflet";
 import leafletfullscreen from "leaflet-fullscreen";
 import VueFuse from "vue-fuse";
+import VueTour from "vue-tour";
 // import jsSHA from 'jssha';
 // import firebase from "firebase";
 // import "firebase/firestore";
@@ -49,6 +50,7 @@ Vue.use(VueOnsen);
 Vue.use(Vue2Leaflet);
 Vue.use(leafletfullscreen);
 Vue.use(VueFuse);
+Vue.use(VueTour);
 // Vue.use(firebase);
 //Vue.use(Vuexfire.default)
 // Vue.use(vuexfireMutations);

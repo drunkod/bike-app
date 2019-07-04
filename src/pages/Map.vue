@@ -312,7 +312,7 @@ export default {
   watch: {
         isAuthenticated: function() {
           // from bot link to add route
-      if (this.isAuthenticated && botTopic === 'change_bikemodel') {
+      if (this.isAuthenticated && this.botTopic === 'change_bikemodel') {
           this.$refs.map.mapObject.pm.addControls({
           position: 'topleft',
           drawCircle: false,
