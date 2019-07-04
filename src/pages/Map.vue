@@ -311,12 +311,15 @@ export default {
   },
   watch: {
         isAuthenticated: function() {
-      if (this.isAuthenticated) {
+          // from bot link to add route
+      if (this.isAuthenticated && botTopic === 'change_bikemodel') {
           this.$refs.map.mapObject.pm.addControls({
           position: 'topleft',
           drawCircle: false,
         });
-        }else{
+          this.setTab(0);
+          this.$refs.map.mapObject.toggleFullscreen();        
+        } else {
           this.$refs.map.mapObject.pm.removeControl()
         }
     }, 
@@ -592,7 +595,8 @@ export default {
       setSearch: "search/setSearch",
       timelineVisibleGroup: "timeline/visible_group",
       clearTimeline: "timeline/clear",
-      setSelectOnTimeline: "timeline/set_selected_items",  
+      setSelectOnTimeline: "timeline/set_selected_items",
+      setTab: "tabbar/set",  
       }),
     ...mapActions(
       {

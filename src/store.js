@@ -528,7 +528,8 @@ export default {
                 console.log(result);
                 commit("AUTH_SUCCESS", result);
                 commit("SET_USER", newUser);
-                commit("tabbar/set", 0, { root: true });
+                // commit("tabbar/set", 0, { root: true });
+
                 // dispatch("SET_CLAIMS");
                 resolve(result);
               })
