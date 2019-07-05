@@ -36,7 +36,7 @@ export default {
       TourAddRoute_steps: [
         {
           target: ".leaflet-control-fullscreen-button", // We're using document.querySelector() under the hood
-          content: `Нажмите <strong>для разблокировки карты</strong>!`
+          content: `Нажмите <strong>для разблокировки карты</strong>. Для рисования городского маршрута.`
         }
         // {
         //   target: "#v-step-0",
@@ -53,12 +53,12 @@ export default {
       TourPm_steps: [
         {
           target: ".leaflet-control-fullscreen-button", // We're using document.querySelector() under the hood
-          content: `Нажмите <strong>для разблокировки карты</strong>!`
-        },
-        {
-          target: "#v-step-0",
-          content: "An awesome plugin made with Vue.js!"
+          content: `Выберите область на карте. И нажмите <strong>для начала рисования маршрута</strong>!`
         }
+        // {
+        //   target: "#v-step-0",
+        //   content: "An awesome plugin made with Vue.js!"
+        // }
         // {
         //   target: '[data-v-step="2"]',
         //   content: 'Try it, you\'ll love it!<br>You can put HTML in the steps and completely customize the DOM to suit your needs.',

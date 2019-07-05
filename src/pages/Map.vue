@@ -320,10 +320,6 @@ export default {
         isAuthenticated: function() {
           // from bot link to add route
       if (this.isAuthenticated && this.botTopic === 'change_bikemodel') {
-          this.$refs.map.mapObject.pm.addControls({
-          position: 'topleft',
-          drawCircle: false,
-        });
           this.setTab(0);
           this.$tours['TourAddRoute'].start();        
         } else {
@@ -610,6 +606,10 @@ export default {
       timelineSet: "timeline/set",
       dbSave: "db/saveUserGeojson"
     }),
+    //init_pm_controls
+    init_pm_controls(params) {
+      this.$refs.map.mapObject.pm.addControls(params);
+    },     
     //geojson
     save_user_input_geojson() {
       
@@ -1470,10 +1470,16 @@ export default {
       this_map.on('fullscreenchange', () => {
           if (this_map.isFullscreen()) {
             this_map.dragging.enable();
+            if(this.isAuthenticated && this.botTopic === 'change_bikemodel'){
+              this.init_pm_controls({
+          position: 'topleft',
+          drawCircle: false,
+        })
+        this.$tours['TourPm_steps'].start();
+        }
               console.log('entered fullscreen');
           } else {
               console.log('exited fullscreen');
-              this.$tours['TourAddRoute'].start();
             this_map.dragging.disable();
           }
       });
