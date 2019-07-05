@@ -16,7 +16,8 @@
         :bounds="bounds"
       >
         <v-tilelayer :url="url" :attribution="attribution"></v-tilelayer>
-      
+        <v-tour name="TourPm" :steps="TourPm_steps" :options="myOptions"></v-tour>
+
       </v-map>
 
     </div>
@@ -267,6 +268,33 @@ export default {
       ],
       selected_regularity: 0,
       alertDialog1Visible: false,
+      //tour
+      myOptions: {
+        useKeyboardNavigation: false,
+        labels: {
+          buttonSkip: "Пропустить",
+          buttonPrevious: "Назад",
+          buttonNext: "Дальше",
+          buttonStop: "Ок"
+        }
+      },
+      TourPm_steps: [
+        {
+          target: ".leaflet-pm-icon-polyline", // We're using document.querySelector() under the hood
+          content: `Выберите область на карте. И нажмите <strong>для начала рисования маршрута</strong>!`
+        }
+        // {
+        //   target: "#v-step-0",
+        //   content: "An awesome plugin made with Vue.js!"
+        // }
+        // {
+        //   target: '[data-v-step="2"]',
+        //   content: 'Try it, you\'ll love it!<br>You can put HTML in the steps and completely customize the DOM to suit your needs.',
+        //   params: {
+        //     placement: 'top'
+        //   }
+        // }
+      ],
       // map
       osm: null,
       osmb: null,
@@ -939,8 +967,8 @@ export default {
         collapsed: isCollapsed
       });
       this.layerControl.addTo(this.$refs.map.mapObject);
-      // init leaflet pm
-
+      // init leaflet pm lang
+      this.$refs.map.mapObject.pm.setLang('ru');
 
     },
     addClusterLayer(Layer) {
@@ -1472,15 +1500,27 @@ export default {
             this_map.dragging.enable();
             if(this.isAuthenticated && this.botTopic === 'change_bikemodel'){
               this.init_pm_controls({
-          position: 'topleft',
-          drawCircle: false,
-        })
-        this.$tours['TourPm_steps'].start();
-        }
+                position: 'topleft',
+                drawCircle: false,
+                drawMarker: false,
+                drawRectangle: false,
+                drawPolygon: false,
+                drawCircle: false,
+                editMode: false,
+                dragMode: false,
+                cutPolygon: false,
+                removalMode: false
+              })
+              setTimeout(() => {
+                this.$tours['TourPm'].start();
+              }, 2000);
+              
+            }
               console.log('entered fullscreen');
           } else {
               console.log('exited fullscreen');
             this_map.dragging.disable();
+            this.$tours['TourPm'].end();
           }
       });
      
