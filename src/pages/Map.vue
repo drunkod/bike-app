@@ -637,6 +637,10 @@ export default {
     //init_pm_controls
     init_pm_controls(params) {
       this.$refs.map.mapObject.pm.addControls(params);
+      // enable polygon drawing mode
+      this.$refs.map.mapObject.pm.enableDraw('Line', {
+        snappable: false,
+      });
     },     
     //geojson
     save_user_input_geojson() {
@@ -1537,14 +1541,14 @@ export default {
       });
       this_map.on('pm:drawend', e => {
           console.log(e);
-          this.alertDialog1Visible = true;
+          // this.alertDialog1Visible = true;
           // e.sourceTarget.remove();
           // this.showPopover('div.leaflet-pane.leaflet-overlay-pane', 'down', true);
        
       });
       this_map.on('pm:create', e => {
           console.log(e);
-          
+          this.alertDialog1Visible = true;
           this_map.removeLayer(e.layer);
           // this.showPopover('div.leaflet-pane.leaflet-overlay-pane', 'down', true);
        
