@@ -351,7 +351,7 @@ export default {
           this.setTab(0);
           this.$tours['TourAddRoute'].start();        
         } else {
-          this.$refs.map.mapObject.pm.removeControl()
+          this.$refs.map.mapObject.pm.removeControls();
         }
     }, 
             
@@ -637,10 +637,7 @@ export default {
     //init_pm_controls
     init_pm_controls(params) {
       this.$refs.map.mapObject.pm.addControls(params);
-      // enable polygon drawing mode
-      this.$refs.map.mapObject.pm.enableDraw('Line', {
-        snappable: false,
-      });
+
     },     
     //geojson
     save_user_input_geojson() {
@@ -1515,6 +1512,10 @@ export default {
                 cutPolygon: false,
                 removalMode: false
               })
+              // enable polygon drawing mode
+              this.$refs.map.mapObject.pm.enableDraw('Line', {
+                snappable: false,
+              });
               setTimeout(() => {
                 this.$tours['TourPm'].start();
               }, 2000);
@@ -1524,7 +1525,21 @@ export default {
           } else {
               console.log('exited fullscreen');
             this_map.dragging.disable();
-            this.$tours['TourPm'].end();
+            this_map.pm.removeControls();
+              // this.init_pm_controls({
+              //   position: 'topleft',
+              //   drawPolyline: false,
+              //   drawCircle: false,
+              //   drawMarker: false,
+              //   drawRectangle: false,
+              //   drawPolygon: false,
+              //   drawCircle: false,
+              //   editMode: false,
+              //   dragMode: false,
+              //   cutPolygon: false,
+              //   removalMode: false
+              // })         
+            // this.$tours['TourPm'].end();
           }
       });
      
@@ -1548,6 +1563,7 @@ export default {
       });
       this_map.on('pm:create', e => {
           console.log(e);
+          this_map.toggleFullscreen();
           this.alertDialog1Visible = true;
           this_map.removeLayer(e.layer);
           // this.showPopover('div.leaflet-pane.leaflet-overlay-pane', 'down', true);
