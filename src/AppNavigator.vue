@@ -35,7 +35,7 @@ export default {
       TourAddRoute_steps: [
         {
           target: ".leaflet-control-fullscreen-button", // We're using document.querySelector() under the hood
-          content: `Нажмите <strong>для разблокировки карты</strong>. Для рисования городского маршрута.`
+          content: `Нажмите <strong>для разблокировки карты</strong> и рисования городского маршрута.`
         }
         // {
         //   target: "#v-step-0",

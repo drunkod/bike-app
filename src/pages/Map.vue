@@ -1516,9 +1516,9 @@ export default {
               this.$refs.map.mapObject.pm.enableDraw('Line', {
                 snappable: false,
               });
-              setTimeout(() => {
-                this.$tours['TourPm'].start();
-              }, 2000);
+              // setTimeout(() => {
+              //   this.$tours['TourPm'].start();
+              // }, 2000);
               
             }
               console.log('entered fullscreen');
