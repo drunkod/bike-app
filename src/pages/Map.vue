@@ -16,7 +16,7 @@
         :bounds="bounds"
       >
         <v-tilelayer :url="url" :attribution="attribution"></v-tilelayer>
-        <v-tour name="TourPm" :steps="TourPm_steps" :options="myOptions"></v-tour>
+        <!-- <v-tour name="TourPm" :steps="TourPm_steps" :options="myOptions"></v-tour> -->
 
       </v-map>
 
