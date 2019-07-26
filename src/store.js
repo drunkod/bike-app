@@ -958,6 +958,49 @@ export default {
           commit("set", payload);
         }
       }
+    },
+    weather: {
+      // VuexFire will check the type of the property to bind as an array or as
+      // an object
+      strict: true,
+      namespaced: true,
+      state: {
+        weather: []
+      },
+      getters: {
+        getWeatherData: state => {
+          return state.weather;
+        }
+      },
+      actions: {
+        // saveUserGeojson: firestoreAction(({ state }, geojson) => {
+        //   // we first create a copy that excludes `id`
+        //   // this exclusion is automatic because `id` is non-enumerable
+        //   // const user = { ...state.user }
+        //   // user.lastName = newLastName
+
+        //   // return the promise so we can await this action
+        //   return routesCollection
+        //     .doc()
+        //     .set(geojson)
+        //     .then(() => {
+        //       console.log('geojson updated!')
+        //     })
+        // }),
+        // saveUserGeojson({ commit }, geojson) {
+        //   console.log(JSON.stringify(geojson));
+
+        //   return routesCollection
+        //     .doc()
+        //     .set(geojson)
+        //     .then(() => {
+        //       console.log("geojson updated!");
+        //     });
+        // },
+        setRef: firestoreAction(({ bindFirestoreRef }, ref) => {
+          bindFirestoreRef("weather", ref);
+        })
+      }
     }
   }
 };

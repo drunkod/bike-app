@@ -32,6 +32,8 @@ const sosCollection = db.collection("sos");
 const marketCollection = db.collection("market");
 const questionCollection = db.collection("question");
 const routesCollection = db.collection("routes");
+const weatherCollection = db.collection("weather");
+
 export {
   db,
   auth,
@@ -43,5 +45,6 @@ export {
   sosCollection,
   marketCollection,
   questionCollection,
-  routesCollection
+  routesCollection,
+  weatherCollection
 };

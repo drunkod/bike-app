@@ -31,7 +31,8 @@ const {
   sosCollection,
   marketCollection,
   questionCollection,
-  routesCollection
+  routesCollection,
+  weatherCollection
 } = require("./firebaseConfig.js");
 
 // import Vuexfire from 'vuexfire';
@@ -81,6 +82,10 @@ new Vue({
     this.$store
       .dispatch("db/setNowRef", nowCollection.where("tst.end", ">", new Date()))
       .then(() => {
+        this.$store.dispatch(
+          "weather/setRef",
+          weatherCollection.where("day", ">", new Date())
+        );
         this.$store.dispatch("db/setUsersRef", usersCollection);
         this.$store.dispatch("db/setEventRef", eventCollection);
         this.$store.dispatch("db/setReportRef", reportCollection);
