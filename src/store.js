@@ -2,6 +2,7 @@
 import { vuexfireMutations, firestoreAction } from "vuexfire";
 // import { DataSet } from "vue2vis";
 const { auth, routesCollection } = require("./firebaseConfig.js");
+const moment = require("moment");
 // root state commit("tabbar/set", 0, { root: true });
 export default {
   mutations: {
@@ -970,6 +971,24 @@ export default {
       getters: {
         getWeatherData: state => {
           return state.weather;
+        },
+        today: state => {
+          return state.weather
+            .filter(({ date }) =>
+              moment(date, moment.ISO_8601).isSame(moment())
+            )
+            .filter(
+              ({ time }) =>
+                time === "15" ||
+                time === "16" ||
+                time === "17" ||
+                time === "18" ||
+                time === "19" ||
+                time === "20" ||
+                time === "21" ||
+                time === "22" ||
+                time === "23"
+            );
         }
       },
       actions: {

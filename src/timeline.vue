@@ -37,15 +37,58 @@ export default {
     //     group: 'now',
     //     start: new Date(),
     //     content: 'Item 1'
-    //   }]),      
+    //   }]),
+            minorLabels: {
+                millisecond:'SSS',
+                second:     's',
+                minute:     'HH:mm',
+                hour:       'HH:mm',
+                weekday:    'ddd D',
+                day:        'D',
+                week:       'D',
+                month:      'MMM',
+                quarter:    'MMM',
+                year:       'YYYY'
+            },
+            majorLabels: {
+                millisecond:'HH:mm:ss',
+                second:     'D MMMM HH:mm',
+                minute:     'ddd D MMMM',
+                hour:       'ddd D MMMM',
+                weekday:    'MMMM YYYY',
+                day:        'MMMM YYYY',
+                week:       'MMMM YYYY',
+                month:      'YYYY',
+                quarter:    'YYYY',
+                year:       ''
+            },          
         options: {
             editable: true,
             locale: 'ru',
             start: this.now().clone().add(-3, 'days'),
-  end: this.now().clone().add(11, 'days'),
-  zoomMin: 1000 * 60 * 60 * 24, // a day
-  zoomMax: 1000 * 60 * 60 * 24 * 30 * 3 // three months
-
+            end: this.now().clone().add(11, 'days'),
+            zoomMin: 1000 * 60 * 60 * 24, // a day
+            zoomMax: 1000 * 60 * 60 * 24 * 30 * 3, // three months
+            format: {
+                minorLabels: (date, scale, step) => {
+                    //второстепенная ячейка даты
+                    var format = this.minorLabels[scale];
+                    // noinspection FallThroughInSwitchStatementJS
+                    switch (scale) {
+                        case 'week':
+                        if(this.isMajor(scale) && date.weekday() !== 0){
+                            return "";
+                        }
+                        default: // eslint-disable-line no-fallthrough
+                        return (format && format.length > 0) ? moment(date).format(format) + '<i class="wi wi-night-sleet"></i>' : '';
+                    }
+                },
+                majorLabels: (date, scale, step) => {
+                    //главная ячейка даты
+                      var format = this.majorLabels[scale];
+                        return (format && format.length > 0) ? moment(date).format(format) + 'majorLabels' : '';
+                }
+            }
         }
         }
     },
@@ -59,7 +102,40 @@ export default {
             // this.items.update(this.items_now)
             console.log('change selected_items');
             this.select(this.selected_items);
+            console.log('this.getWindow()'+ JSON.stringify(this.getWindow()));
         },
+        weather: function() {
+            // this.items.update(this.items_now)
+            console.log('change weather_items');
+            console.log(JSON.stringify(this.weather));
+            this.$nextTick(function () {
+            // var snackbarContainer = document.querySelector("div.vis-text.vis-minor.vis-day26.vis-july.vis-today.vis-current-month.vis-odd");
+            this.weather.forEach(({
+        day,
+        time,
+        cloud,
+        rain,
+        temp,
+        atmos,
+        wind,
+        wind_max,
+        wind_direction,
+        humidity,
+        sun,
+        moon,
+        moon_faze
+      }) => {
+              let newDiv = document.createElement("div");
+        newDiv.innerHTML = '<i class="wi wi-night-sleet"></i>';
+           let el = document.querySelector("div.vis-text.vis-minor.vis-day"+ moment(day, moment.ISO_8601).date());
+                el.appendChild(newDiv);
+                console.log(el.appendChild(newDiv));
+                
+                console.log('el.appendChild(newDiv)' + moment(day, moment.ISO_8601).date());
+                
+            });
+})
+        }
     //    items_now: function() {
     //         // this.items.update(this.items_now)
     //         console.log('change watcher items_now' + JSON.stringify(this.items_now));
@@ -79,10 +155,12 @@ export default {
         }),
     ...mapGetters({
         items: "timeline/items",
+        weather: "weather/getWeatherData"
               }),
         // items: function() {
         //     return this.items_all
         // }
+        
     },
     methods: {
         ...mapMutations({
@@ -93,6 +171,106 @@ export default {
         set_clicked_db: "map/set_clicked_db",
         setSelectOnTimeline: "timeline/set_selected_items",     
         }),
+        //format timeline
+        isMajor(scale) {
+            //todo 
+            //   if (this.switchedYear == true) {
+            //     switch (this.scale) {
+            //     case 'year':
+            //     case 'quarter':
+            //     case 'month':
+            //     case 'week':
+            //     case 'weekday':
+            //     case 'day':
+            //     case 'hour':
+            //     case 'minute':
+            //     case 'second':
+            //     case 'millisecond':
+            //         return true;
+            //     default:
+            //         return false;
+            //     }
+            // }
+            // else if (this.switchedMonth == true) {
+            //     switch (this.scale) {
+            //     case 'week':
+            //     case 'weekday':
+            //     case 'day':
+            //     case 'hour':
+            //     case 'minute':
+            //     case 'second':
+            //     case 'millisecond':
+            //         return true;
+            //     default:
+            //         return false;
+            //     }
+            // }
+            // else if (this.switchedDay == true) {
+            //     switch (this.scale) {
+            //     case 'millisecond':
+            //     case 'second':
+            //     case 'minute':
+            //     case 'hour':
+            //         return true;
+            //     default:
+            //         return false;
+            //     }
+            // }
+              var date = moment(moment());
+                switch (scale) {
+                    case 'millisecond':
+                    return (date.milliseconds() == 0);
+                    case 'second':
+                    return (date.seconds() == 0);
+                    case 'minute':
+                    return (date.hours() == 0) && (date.minutes() == 0);
+                    case 'hour':
+                    return (date.hours() == 0);
+                    case 'weekday': // intentional fall through
+                    case 'day':
+                    return (date.date() == 1);
+                    case 'week':
+                    return (date.date() == 1);
+                    case 'month':
+                    return (date.month() == 0);
+                    case 'quarter':
+                    return (date.quarter() == 1);
+                    case 'year':
+                    return false;
+                    default:
+                    return false;
+                }
+        },
+        UpdateWeather() {
+            this.weather.forEach(({
+                day,
+                time,
+                cloud,
+                rain,
+                temp,
+                atmos,
+                wind,
+                wind_max,
+                wind_direction,
+                humidity,
+                sun,
+                moon,
+                moon_faze
+            }) => {
+                    let newDiv = document.createElement("div");
+                newDiv.innerHTML = '<i class="wi wi-night-sleet"></i>';
+                let el = document.querySelector("div.vis-text.vis-minor.vis-day"+ moment(day, moment.ISO_8601).date());
+                        el.appendChild(newDiv);
+                        console.log(el.appendChild(newDiv));
+                        
+                        console.log('el.appendChild(newDiv)' + moment(day, moment.ISO_8601).date());
+                        
+                    });
+        },
+        
+        getWindow(){
+            return this.$refs.timeline.getWindow();
+        },
         select(payload){
             this.$refs.timeline.setSelection([]);
             this.$refs.timeline.setSelection(payload,[{focus: true}]);	
@@ -177,6 +355,10 @@ export default {
 };
 </script>
 
+<style>
+@import "./assets/css/weather-icons-wind.min.css";
+@import "./assets/css/weather-icons.min.css";
+</style>
 <style>
         .vis-item.vis-item-type__now {
             background-color: white;

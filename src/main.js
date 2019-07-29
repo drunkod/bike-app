@@ -84,7 +84,7 @@ new Vue({
       .then(() => {
         this.$store.dispatch(
           "weather/setRef",
-          weatherCollection.where("day", ">", new Date())
+          weatherCollection.where("tst.day", ">", new Date())
         );
         this.$store.dispatch("db/setUsersRef", usersCollection);
         this.$store.dispatch("db/setEventRef", eventCollection);
