@@ -972,14 +972,15 @@ export default {
         getWeatherData: state => {
           return state.weather;
         },
-        today: state => {
-          return state.weather
-            .filter(({ date }) =>
-              moment(date, moment.ISO_8601).isSame(moment())
-            )
-            .filter(
-              ({ time }) =>
-                time === "15" ||
+        day: state => {
+          let step = 0;
+          return state.weather.filter(({ day, time }) => {
+            if (
+              moment(day, moment.ISO_8601).isSame(
+                moment().add(step, "day"),
+                "day"
+              ) &&
+              (time === "15" ||
                 time === "16" ||
                 time === "17" ||
                 time === "18" ||
@@ -987,8 +988,14 @@ export default {
                 time === "20" ||
                 time === "21" ||
                 time === "22" ||
-                time === "23"
-            );
+                time === "23")
+            ) {
+              step++;
+              return true;
+            } else {
+              return false;
+            }
+          });
         }
       },
       actions: {
