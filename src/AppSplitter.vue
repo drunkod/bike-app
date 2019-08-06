@@ -2,20 +2,24 @@
 <template>
   <v-ons-page>
     <v-ons-splitter>
-      <v-ons-splitter-side id="menu" :swipeable="this.$store.state.tabbar.index !== 0" swipe-threshold="0.5" side="right" collapse=""
+      <v-ons-splitter-side
+        id="menu"
+        :swipeable="this.$store.state.tabbar.index !== 0"
+        swipe-threshold="0.5"
+        side="right"
+        collapse
         width="260px"
         :swipe-target-width="md && 100"
         :animation="md ? 'overlay' : 'reveal'"
         :open.sync="isOpen"
       >
-      <!-- в боковом сплитере меню -->
+        <!-- в боковом сплитере меню -->
         <menu-page></menu-page>
       </v-ons-splitter-side>
 
       <v-ons-splitter-content>
-      <!-- в таббар основной >>>>>>>>>>>>>>>>> -->
-            <time2line :style="swipePositionTimeline">
-    </time2line> 
+        <!-- в таббар основной >>>>>>>>>>>>>>>>> -->
+        <time2line :style="swipePositionTimeline"></time2line>
 
         <app-tabbar></app-tabbar>
       </v-ons-splitter-content>
@@ -24,12 +28,12 @@
 </template>
 
 <script>
-import time2line from "./timeline.vue";
+import time2line from "./pages/timeline.vue";
 
 //в таббар основное >>>>>>>>>>>>>
-import AppTabbar from './AppTabbar.vue';
+import AppTabbar from "./AppTabbar.vue";
 //в боковом сплитере меню
-import MenuPage from './pages/Menu.vue';
+import MenuPage from "./pages/Menu.vue";
 
 export default {
   computed: {
@@ -38,32 +42,29 @@ export default {
         return this.$store.state.splitter.open;
       },
       set(newValue) {
-        this.$store.commit('splitter/toggle', newValue)
+        this.$store.commit("splitter/toggle", newValue);
       }
-      },
+    },
     swipePositionTimeline() {
       if (this.md && this.$store.state.tabbar.index === 0) {
-      return {
-        bottom: '0px',
-        transition: 'all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)'
-    }
-         
+        return {
+          bottom: "0px",
+          transition: "all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)"
+        };
       } else if (!this.md && this.$store.state.tabbar.index === 0) {
-      return {
-        bottom: '48px',
-        transition: 'all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)'
-    }
+        return {
+          bottom: "48px",
+          transition: "all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)"
+        };
       }
-      
     }
-
   },
   components: { AppTabbar, MenuPage, time2line }
 };
 </script>
 
 <style>
-ons-splitter-side[animation=overlay] {
+ons-splitter-side[animation="overlay"] {
   border-left: 1px solid #bbb;
 }
 </style>

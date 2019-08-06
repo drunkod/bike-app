@@ -124,7 +124,7 @@ export default {
           //при открытии открытии таба
           // - открывается поиск
           if (rootState.tabbar.index === 2) {
-            console.log("таб2");
+            console.log("таб2 ");
             return true;
           }
           return false;

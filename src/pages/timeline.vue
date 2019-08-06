@@ -5,17 +5,19 @@
       :items="items"
       :groups="groups"
       :options="options"
-      :events="['click', 'select', 'items-add', 'rangechanged']"
+      :events="['click', 'select', 'items-add', 'rangechanged', 'changed']"
       @select="onSelected($event)"
       @items-add="onItemsAdd"
       @rangechanged="VisibleItemsAddToMap"
+      @changed="TimelineChanged"
     ></timeline>
   </div>
 </template>
 
 <script>
 var moment = require("moment");
-import { Timeline, DataSet } from "vue2vis";
+import { Timeline } from "vue2vis";
+
 import {
   // mapActions,
   mapState,
@@ -69,13 +71,31 @@ export default {
           .add(-3, "days"),
         end: this.now()
           .clone()
-          .add(11, "days"),
+          .add(8, "days"),
         zoomMin: 1000 * 60 * 60 * 24, // a day
         zoomMax: 1000 * 60 * 60 * 24 * 30 * 3, // three months
+        // height: 100,
+        //     rollingMode: {
+        //   follow: true,
+        //   offset: 0.5
+        // },
+        // margin: { axis: 40 },
+        // timeAxis: {scale: 'minute', step: 5},
         format: {
           minorLabels: (date, scale, step) => {
             //второстепенная ячейка даты
             var format = this.minorLabels[scale];
+            var moment_date = `<div class="data-item-moment-data">${this.getMomentDayFormat(
+              date,
+              format
+            )} </div>`;
+            var today_format = this.getNameDays(date)
+              ? '<div class="data-item-' +
+                this.getNameDays(date) +
+                '">' +
+                this.getNameDays(date) +
+                "</div>"
+              : "";
             // noinspection FallThroughInSwitchStatementJS
             switch (scale) {
               case "week":
@@ -84,41 +104,68 @@ export default {
                 }
               case "day":
               case "weekday":
+                console.log(step + scale);
+
                 return format && format.length > 0
-                  ? moment(date).format(format) +
-                      '</br><i class="wi wi-night-sleet"></i>' +
-                      this.GetTempDay(date)
+                  ? `<div id="date-item">
+                       ${today_format}
+                       ${moment_date}                      
+                      </div>
+                      <div id="weather-item">
+                      <div><i class="wi wi-night-sleet"></i></div>
+                      ${this.GetTemplateWeatherDay(date)}
+                      </div>`
                   : "";
 
               case "hour":
+                console.log(step + scale);
                 return format && format.length > 0
-                  ? moment(date).format(format) +
-                      '</br><i class="wi wi-night-sleet"></i>' +
-                      this.GetTempHour(date)
+                  ? `<div id="date-item" class="small" >
+                       ${moment_date}
+                      </div>
+                      <div id="weather-item">
+                      <div><i class="wi wi-night-sleet"></i></div>
+                      ${this.GetTemplateWeatherHour(date)}
+                      </div>`
                   : "";
               default:
                 // eslint-disable-line no-fallthrough
-
+                console.log(step + scale);
                 // console.log(JSON.stringify(this.weather_day));
                 return format && format.length > 0
-                  ? moment(date).format(format) +
-                      scale +
-                      '<i class="wi wi-night-sleet"></i>'
+                  ? scale + '<i class="wi wi-night-sleet"></i>'
                   : "";
             }
           },
           majorLabels: (date, scale, step) => {
             //главная ячейка даты
             var format = this.majorLabels[scale];
-            return format && format.length > 0
-              ? moment(date).format(format)
+            var moment_date = `<div class="data-item-moment-data">${this.getMomentDayFormat(
+              date,
+              format
+            )} </div>`;
+            var today_format = this.getNameDays(date)
+              ? '<div class="data-item-' +
+                this.getNameDays(date) +
+                '">' +
+                this.getNameDays(date) +
+                "</div>"
               : "";
+            switch (scale) {
+              case "hour":
+                return format && format.length > 0
+                  ? `${today_format} ${moment_date}`
+                  : "";
+
+              default:
+                return format && format.length > 0 ? `${moment_date}` : "";
+            }
           }
         }
       }
     };
   },
-  mounted() {
+  updated() {
     this.$nextTick(function() {});
   },
   watch: {
@@ -238,30 +285,58 @@ export default {
           return false;
       }
     },
-    GetTempDay(date) {
-      return this.weather_day.find(({ day }) =>
-        moment(day, moment.ISO_8601).isSame(moment(date), "day")
-      )
-        ? this.weather_day.find(({ day }) =>
-            moment(day, moment.ISO_8601).isSame(moment(date), "day")
-          ).temp + '<i class="wi wi-celsius"></i>'
-        : "";
+
+    GetTemp({ temp }) {
+      return `<div>${temp}<i class="wi wi-celsius"></i></div>`;
     },
-    GetTempHour(date) {
-      return this.weather.find(({ day }) =>
+    GetWind({ wind }) {
+      return `<div><i class="wi wi-wind-beaufort-${wind.speed}"></i>
+      </div>`;
+    },
+    GetTemplateWeatherHour(date) {
+      let item = this.weather.find(({ day }) =>
         moment(day, moment.ISO_8601).isSame(moment(date))
-      )
-        ? this.weather.find(({ day }) =>
-            moment(day, moment.ISO_8601).isSame(moment(date))
-          ).temp + '<i class="wi wi-celsius"></i>'
-        : "";
+      );
+      return item ? this.GetTemp(item) + this.GetWind(item) : "";
     },
-    GetTemp_template(date) {
-      console.log(moment(date));
+    GetTemplateWeatherDay(date) {
+      let item = this.weather_day.find(({ day }) =>
+        moment(day, moment.ISO_8601).isSame(moment(date), "day")
+      );
+      return item ? this.GetTemp(item) + this.GetWind(item) : "";
+    },
+    getNameDays(date) {
+      switch (
+        moment()
+          .calendar(date)
+          .split(" ")[0]
+      ) {
+        case "Today":
+          return "Сегодня";
+        case "Yesterday":
+          return "Завтра";
+        case "Tomorrow":
+          return "Вчера";
+
+        default:
+          return false;
+      }
+    },
+    getMomentDayFormat(date, format) {
+      return moment(date).format(format);
+    },
+    TimelineChanged() {
+      console.log("TimelineChanged ----------- #weather forceUpdate");
       console.log(this.weather_day);
-      console.log(this.GetTemp(date));
-      return '<div class="cd7"></div>';
+      // WeatherVue.$mount("#weather");
     },
+    // GetTemp_template(date, format, temp) {
+    //   console.log(moment(date));
+    //   console.log(this.weather_day);
+    //   console.log(this.GetTemp(date));
+    //   return '<div class="cd7">'<div id="grid">' + </div>';
+    // },
+
     getWindow() {
       return this.$refs.timeline.getWindow();
     },
@@ -325,8 +400,6 @@ export default {
       return diff;
     },
     VisibleItemsAddToMap() {
-      // console.log("VisibleItemsAddToMap" + JSON.stringify(this.getVisibleItems()));
-
       // if(this.items[0]){
 
       this.timelineStage();
@@ -358,10 +431,36 @@ export default {
 </script>
 
 <style>
-@import "./assets/css/weather-icons-wind.min.css";
-@import "./assets/css/weather-icons.min.css";
+@import "../assets/css/weather-icons-wind.min.css";
+@import "../assets/css/weather-icons.min.css";
 </style>
 <style>
+.vis-timeline .vis-bottom {
+  height: 105px;
+}
+.vis-text {
+  height: 85px;
+}
+#date-item {
+  display: flex;
+  flex-direction: row;
+}
+#date-item > div {
+  font-size: 1em;
+  padding: 0.25em;
+  background: gold;
+  text-align: center;
+}
+#weather-item {
+  display: flex;
+  flex-direction: column;
+}
+#weather-item > div {
+  font-size: 1em;
+  padding: 0.25em;
+  background: gold;
+  text-align: center;
+}
 .vis-item.vis-item-type__now {
   background-color: white;
   border-color: white;

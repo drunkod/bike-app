@@ -22,6 +22,7 @@ import VueTour from "vue-tour";
 // import jsSHA from 'jssha';
 // import firebase from "firebase";
 // import "firebase/firestore";
+const moment = require("moment");
 const {
   auth,
   nowCollection,
@@ -84,7 +85,11 @@ new Vue({
       .then(() => {
         this.$store.dispatch(
           "weather/setRef",
-          weatherCollection.where("tst.day", ">", new Date())
+          weatherCollection.where(
+            "tst.day",
+            ">",
+            new Date(moment().subtract(1, "day"))
+          )
         );
         this.$store.dispatch("db/setUsersRef", usersCollection);
         this.$store.dispatch("db/setEventRef", eventCollection);
