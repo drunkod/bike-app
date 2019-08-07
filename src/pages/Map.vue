@@ -1499,7 +1499,7 @@ export default {
       
       this_map.on('fullscreenchange', () => {
           if (this_map.isFullscreen()) {
-            this_map.dragging.enable();
+            // this_map.dragging.enable();
             if(this.isAuthenticated && this.botTopic === 'change_bikemodel'){
               this.init_pm_controls({
                 position: 'topleft',
@@ -1525,7 +1525,7 @@ export default {
               console.log('entered fullscreen');
           } else {
               console.log('exited fullscreen');
-            this_map.dragging.disable();
+            // this_map.dragging.disable();
             this_map.pm.removeControls();
               // this.init_pm_controls({
               //   position: 'topleft',
