@@ -4,7 +4,7 @@
     <v-ons-splitter>
       <v-ons-splitter-side
         id="menu"
-        :swipeable="this.$store.state.tabbar.index !== 0"
+        :swipeable="swipeable"
         swipe-threshold="0.5"
         side="right"
         collapse
@@ -28,6 +28,12 @@
 </template>
 
 <script>
+import {
+  // mapActions,
+  // mapState,
+  mapGetters
+  // mapMutations
+} from "vuex";
 import time2line from "./pages/timeline.vue";
 
 //в таббар основное >>>>>>>>>>>>>
@@ -36,7 +42,18 @@ import AppTabbar from "./AppTabbar.vue";
 import MenuPage from "./pages/Menu.vue";
 
 export default {
+  data() {
+    return {
+      swipeable: false
+    };
+  },
+  mounted() {
+    this.swipeable = true;
+  },
   computed: {
+    ...mapGetters({
+      tab_index: "tabbar/GetIndex"
+    }),
     isOpen: {
       get() {
         return this.$store.state.splitter.open;
@@ -46,16 +63,27 @@ export default {
       }
     },
     swipePositionTimeline() {
-      if (this.md && this.$store.state.tabbar.index === 0) {
+      if (this.md && this.tab_index === 0) {
         return {
           bottom: "0px",
           transition: "all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)"
         };
-      } else if (!this.md && this.$store.state.tabbar.index === 0) {
+      } else if (!this.md && this.tab_index === 0) {
         return {
           bottom: "48px",
           transition: "all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)"
         };
+      }
+    }
+  },
+  watch: {
+    tab_index(newValue, oldValue) {
+      if (newValue === 0) {
+        console.log("tab_index:" + newValue);
+
+        this.swipeable = false;
+      } else {
+        this.swipeable = true;
       }
     }
   },

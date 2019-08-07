@@ -62,6 +62,11 @@ export default {
         //открытый таб при загрузке
         index: 1
       },
+      getters: {
+        GetIndex: state => {
+          return state.index;
+        }
+      },
       mutations: {
         set(state, index, rootState) {
           state.index = index;
