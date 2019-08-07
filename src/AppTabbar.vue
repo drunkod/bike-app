@@ -14,12 +14,12 @@
         <v-ons-icon icon="ion-navicon, material:md-menu"></v-ons-icon>
       </v-ons-toolbar-button>-->
     </custom-toolbar>
+    <!-- <v-ons-tabbar swipeable animation="none">...</v-ons-tabbar> -->
     <div class="page53">
       <v-ons-tabbar
         :style="swipePositionTabbar"
         position="bottom"
         modifier="autogrow white-content"
-        swipeable
         :on-swipe="md ? onSwipe : null"
         :tabbar-style="swipeTheme"
         :tabs="tabs"
