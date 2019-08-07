@@ -71,8 +71,8 @@ new Vue({
     this.$store.dispatch("auth/HANDLE_SIGN_IN");
 
     // Shortcut for MaterialDesign
-    Vue.prototype.md = this.$ons.platform.isAndroid();
-
+    // Vue.prototype.md = this.$ons.platform.isAndroid();
+    Vue.prototype.md = false;
     // Set iPhoneX flag based on URL
     if (window.location.search.match(/iphonex/i)) {
       document.documentElement.setAttribute("onsflag-iphonex-portrait", "");
