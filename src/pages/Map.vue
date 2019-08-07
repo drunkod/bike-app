@@ -332,7 +332,7 @@ export default {
       opacity: 1,
       url: tileProviders[0].url,
       attribution: tileProviders[0].attribution,
-      dragging: false,
+      dragging: true,
       draggable: true,
       fullscreenControl: true,
       clusterOptions: {
