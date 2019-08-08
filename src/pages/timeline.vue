@@ -2,15 +2,20 @@
   <div class="panelvis" id="panelvis">
     <div style="position:relative;">
       <div style="display: flex;justify-content: space-around;">
-        <v-ons-button id="timeline_button_up" class="up" modifier="outline">
+        <v-ons-button id="timeline_button_up" class="up" modifier="outline" @click="move(0.2)">
           <v-ons-icon size="16px" icon="fa-caret-up"></v-ons-icon>
         </v-ons-button>
       </div>
       <div style="display: flex;justify-content: space-around;">
-        <v-ons-button id="timeline_button_left" class="left" modifier="outline">
+        <v-ons-button id="timeline_button_left" class="left" modifier="outline" @click="move(-0.2)">
           <v-ons-icon size="16px" icon="fa-caret-right"></v-ons-icon>
         </v-ons-button>
-        <v-ons-button id="timeline_button_right" class="right" modifier="outline">
+        <v-ons-button
+          id="timeline_button_right"
+          class="right"
+          modifier="outline"
+          @click="move(0.2)"
+        >
           <v-ons-icon size="16px" icon="fa-caret-left"></v-ons-icon>
         </v-ons-button>
       </div>
@@ -339,6 +344,15 @@ export default {
     },
     getMomentDayFormat(date, format) {
       return moment(date).format(format);
+    },
+    //timeline buttons
+    move(percentage) {
+      var range = this.getWindow();
+      var interval = range.end - range.start;
+      this.$refs.timeline.setWindow(
+        range.start.valueOf() - interval * percentage,
+        range.end.valueOf() - interval * percentage
+      );
     },
     TimelineChanged() {
       console.log("TimelineChanged ----------- #weather forceUpdate");
