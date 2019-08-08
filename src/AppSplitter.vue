@@ -18,10 +18,7 @@
       </v-ons-splitter-side>
 
       <v-ons-splitter-content>
-        <!-- в таббар основной >>>>>>>>>>>>>>>>> -->
-        <time2line :style="swipePositionTimeline"></time2line>
-
-        <app-tabbar></app-tabbar>
+          <app-tabbar></app-tabbar>
       </v-ons-splitter-content>
     </v-ons-splitter>
   </v-ons-page>
@@ -34,7 +31,7 @@ import {
   mapGetters
   // mapMutations
 } from "vuex";
-import time2line from "./pages/timeline.vue";
+// import time2line from "./pages/timeline.vue";
 
 //в таббар основное >>>>>>>>>>>>>
 import AppTabbar from "./AppTabbar.vue";
@@ -87,7 +84,7 @@ export default {
       }
     }
   },
-  components: { AppTabbar, MenuPage, time2line }
+  components: { AppTabbar, MenuPage }
 };
 </script>
 

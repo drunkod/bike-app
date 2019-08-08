@@ -1,4 +1,5 @@
 <template>
+<div>
   <v-ons-page>
     <v-ons-row>
     <v-ons-col> <p></p></v-ons-col>
@@ -69,6 +70,7 @@ tag-placeholder="Добавить новый тег" placeholder="Выберит
       </div>
 </v-ons-list>
   </v-ons-page>
+</div>
 </template>
 
 <script>

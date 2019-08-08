@@ -1,21 +1,23 @@
 <template>
-  <v-ons-page>
-    <v-ons-list>
-      <v-ons-lazy-repeat
-        v-if="sortedFeed.length"
-        ref="lazyRepeat"
-        :render-item="renderItem"
-        :length="sortedFeed.length"
-      ></v-ons-lazy-repeat>
-    </v-ons-list>
-    <v-ons-modal :visible="isLoading">
-      <p style="text-align: center">
-        <v-ons-icon icon="fa-spinner" spin></v-ons-icon>
-        <br>
-        <br>
-      </p>
-    </v-ons-modal>
-  </v-ons-page>
+  <div>
+    <v-ons-page>
+      <v-ons-list>
+        <v-ons-lazy-repeat
+          v-if="sortedFeed.length"
+          ref="lazyRepeat"
+          :render-item="renderItem"
+          :length="sortedFeed.length"
+        ></v-ons-lazy-repeat>
+      </v-ons-list>
+      <v-ons-modal :visible="isLoading">
+        <p style="text-align: center">
+          <v-ons-icon icon="fa-spinner" spin></v-ons-icon>
+          <br />
+          <br />
+        </p>
+      </v-ons-modal>
+    </v-ons-page>
+  </div>
 </template>
 
 <script>
