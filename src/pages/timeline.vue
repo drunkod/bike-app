@@ -1,16 +1,31 @@
 <template>
   <div class="panelvis" id="panelvis">
-    <timeline
-      ref="timeline"
-      :items="items"
-      :groups="groups"
-      :options="options"
-      :events="['click', 'select', 'items-add', 'rangechanged', 'changed']"
-      @select="onSelected($event)"
-      @items-add="onItemsAdd"
-      @rangechanged="VisibleItemsAddToMap"
-      @changed="TimelineChanged"
-    ></timeline>
+    <div style="position:relative;">
+      <div style="display: flex;justify-content: space-around;">
+        <v-ons-button id="timeline_button_up" class="up" modifier="outline">
+          <v-ons-icon size="16px" icon="fa-caret-up"></v-ons-icon>
+        </v-ons-button>
+      </div>
+      <div style="display: flex;justify-content: space-around;">
+        <v-ons-button id="timeline_button_left" class="left" modifier="outline">
+          <v-ons-icon size="16px" icon="fa-caret-right"></v-ons-icon>
+        </v-ons-button>
+        <v-ons-button id="timeline_button_right" class="right" modifier="outline">
+          <v-ons-icon size="16px" icon="fa-caret-left"></v-ons-icon>
+        </v-ons-button>
+      </div>
+      <timeline
+        ref="timeline"
+        :items="items"
+        :groups="groups"
+        :options="options"
+        :events="['click', 'select', 'items-add', 'rangechanged', 'changed']"
+        @select="onSelected($event)"
+        @items-add="onItemsAdd"
+        @rangechanged="VisibleItemsAddToMap"
+        @changed="TimelineChanged"
+      ></timeline>
+    </div>
   </div>
 </template>
 
@@ -64,7 +79,7 @@ export default {
         year: ""
       },
       options: {
-        editable: true,
+        editable: false,
         locale: "ru",
         start: this.now()
           .clone()
@@ -140,7 +155,7 @@ export default {
           majorLabels: (date, scale, step) => {
             //главная ячейка даты
             var format = this.majorLabels[scale];
-            var moment_date = `<div class="data-item-moment-data">${this.getMomentDayFormat(
+            var moment_date = `<div class="data-item-moment-data" style="margin-left: 10px;">${this.getMomentDayFormat(
               date,
               format
             )} </div>`;
@@ -154,7 +169,7 @@ export default {
             switch (scale) {
               case "hour":
                 return format && format.length > 0
-                  ? `${today_format} ${moment_date}`
+                  ? `<div style="display: flex; justify-content: space-between;">${today_format} ${moment_date}</div> `
                   : "";
 
               default:
@@ -670,6 +685,43 @@ export default {
   bottom: -1100px;
   width: 100%;
   position: fixed;
+}
+#timeline_button_up {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  position: absolute;
+  top: -10px;
+  width: 50px;
+  height: 13px;
+  z-index: 10;
+  background-color: azure;
+  padding: 0px 0px;
+  line-height: 10px;
+}
+#timeline_button_left {
+  position: absolute;
+  left: 0;
+  bottom: 20px;
+  height: 100px;
+  padding: 0px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 10;
+  background-color: azure;
+}
+#timeline_button_right {
+  position: absolute;
+  right: 0;
+  bottom: 20px;
+  height: 100px;
+  padding: 0px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 10;
+  background-color: azure;
 }
 .right-icon {
   margin-left: 10px;

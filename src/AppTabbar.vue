@@ -14,6 +14,7 @@
         <v-ons-icon icon="ion-navicon, material:md-menu"></v-ons-icon>
       </v-ons-toolbar-button>-->
     </custom-toolbar>
+    <time2line :style="swipePositionTimeline"></time2line>
     <!-- <v-ons-tabbar swipeable animation="none">...</v-ons-tabbar> -->
     <div class="page53">
       <v-ons-tabbar
@@ -27,7 +28,10 @@
         @postchange="showTip($event, 'Совет: Попробуй листать свайпом!');"
       >
         <!-- табы -->
-        <v-ons-tab icon="ion-map, material:md-map"></v-ons-tab>
+        <v-ons-tab
+          icon="ion-map, material:md-map"
+          @click="showTip(null, 'Click Map!'); fullViewTimeline(index);"
+        ></v-ons-tab>
         <v-ons-tab icon="ion-ios-paper, material:md-collection-text"></v-ons-tab>
         <!-- <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab>
         <v-ons-tab icon="ion-chatboxes, material:md-comments"></v-ons-tab>-->
@@ -69,6 +73,7 @@
 </template>
 
 <script>
+import time2line from "./pages/timeline.vue";
 import Map from "./pages/Map.vue";
 import Feed from "./pages/Feed.vue";
 // import Forms from './pages/Forms.vue';
@@ -88,7 +93,7 @@ export default {
     return {
       searchOptionsVisible: false,
       myMessage: "",
-      shutUp: !this.md,
+      shutUp: this.md,
       showingTip: false,
       colors: red,
       animationOptions: {},
@@ -132,7 +137,28 @@ export default {
       ]
     };
   },
-
+  mounted() {
+    const gd = this.$ons.GestureDetector(document.querySelector("#panelvis"));
+    gd.on("dragstart", e => {
+      console.log(e);
+    });
+    gd.on("dragup", e => {
+      this.height = "85vh";
+      console.log(e);
+    });
+    gd.on("swipeup", e => {
+      this.height = "85vh";
+      console.log(e);
+    });
+    gd.on("dragdown", e => {
+      this.height = null;
+      console.log(e);
+    });
+    gd.on("swipedown", e => {
+      this.height = null;
+      console.log(e);
+    });
+  },
   methods: {
     onSwipe(index, animationOptions) {
       // Apply the same transition as ons-tabbar
@@ -164,6 +190,15 @@ export default {
             this.shutUp = i === 0;
             this.showingTip = false;
           });
+      }
+    },
+    fullViewTimeline(tab_index) {
+      console.log("fullViewTimeline" + tab_index);
+
+      if (tab_index === 0) {
+        this.height = "90vh";
+      } else {
+        this.height = false;
       }
     }
   },
@@ -206,8 +241,28 @@ export default {
             .animationOptions.timing || ""}`
         }
       );
+    },
+    swipePositionTimeline() {
+      if (this.md && this.index === 0) {
+        return {
+          bottom: "0px",
+          transition: "all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)"
+        };
+      } else if (!this.md && this.index === 0) {
+        return {
+          bottom: "48px",
+          height: false,
+          transition: "all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)"
+        };
+      } else {
+        return {
+          bottom: "-1100px",
+          transition: "all 0.25s cubic-bezier(0.4, 0.7, 0.5, 1)"
+        };
+      }
     }
-  }
+  },
+  components: { time2line }
 };
 </script>
 
