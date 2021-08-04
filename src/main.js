@@ -23,18 +23,18 @@ import VueTour from "vue-tour";
 // import firebase from "firebase";
 // import "firebase/firestore";
 const moment = require("moment");
-const {
-  auth,
-  nowCollection,
-  usersCollection,
-  eventCollection,
-  reportCollection,
-  sosCollection,
-  marketCollection,
-  questionCollection,
-  routesCollection,
-  weatherCollection
-} = require("./firebaseConfig.js");
+// const {
+//   auth,
+//   nowCollection,
+//   usersCollection,
+//   eventCollection,
+//   reportCollection,
+//   sosCollection,
+//   marketCollection,
+//   questionCollection,
+//   routesCollection,
+//   weatherCollection
+// } = require("./firebaseConfig.js");
 
 // import Vuexfire from 'vuexfire';
 import "../src/assets/js/moment-ru.js"; // Onsen UI basic CSS
